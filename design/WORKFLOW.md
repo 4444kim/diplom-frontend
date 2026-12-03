@@ -10,9 +10,9 @@
 
 ## Источники
 
-- [Карта v6](../doc/UserFlow/INVESTMENT_DSS_FULL_APP_PAGE_STRUCTURE_RU_v6.md) задаёт маршруты и состав интерфейса. Детали бери из соответствующего flow, а конфликты разрешай в пользу v6.
-- [Контекст проекта](../doc/info%20project/ARTEM_PRODUCT_UX_FRONTEND_CONTEXT.md) объясняет продукт, роли и статус решений. Исторические предложения не заменяют решения v6.
-- [Архитектура фронтенда](../doc/FRONTEND_ARCHITECTURE.md) и `apps/web` описывают текущую реализацию mobile-first React/Vite.
+- [Карта v6](../docs/UserFlow/INVESTMENT_DSS_FULL_APP_PAGE_STRUCTURE_RU_v6.md) задаёт маршруты и состав интерфейса. Детали бери из соответствующего flow, а конфликты разрешай в пользу v6.
+- [Контекст проекта](../docs/info%20project/ARTEM_PRODUCT_UX_FRONTEND_CONTEXT.md) объясняет продукт, роли и статус решений. Исторические предложения не заменяют решения v6.
+- [Архитектура фронтенда](../docs/core/architecture.md) задаёт структуру кода, `apps/web` — текущая реализация mobile-first React/Vite.
 - [Каталог референсов](references/catalog.md), [система](system/DESIGN.md) и [реестр компонентов](system/components.md) дают контекст для сборки.
 
 ## Роли

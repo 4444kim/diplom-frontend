@@ -1,8 +1,8 @@
 # Investment DSS
 
 - Фронтенд находится в `apps/web`. Команды запуска и сборки находятся в [README](README.md).
-- Перед изменением экранов сверяйся с [картой v6](doc/UserFlow/INVESTMENT_DSS_FULL_APP_PAGE_STRUCTURE_RU_v6.md).
-- Структура, границы импортов и место подключения API описаны в [архитектуре фронтенда](doc/FRONTEND_ARCHITECTURE.md).
+- Перед изменением экранов сверяйся с [картой v6](docs/UserFlow/INVESTMENT_DSS_FULL_APP_PAGE_STRUCTURE_RU_v6.md).
+- Структура, границы импортов и место подключения API описаны в [архитектуре фронтенда](docs/core/architecture.md).
 - Данные деморежима явно помечены. Компоненты отображают финансовые показатели из ответа сервиса или из тестовых данных.
 - После изменения кода выполни `npm --prefix apps/web run build`.
 
