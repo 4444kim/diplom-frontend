@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/ibm-plex-sans';
+@import './tokens.css';
+
+@theme inline {
+	--font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-subtle-foreground: var(--subtle-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-border-strong: var(--border-strong);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-positive: var(--positive);
+	--color-positive-soft: var(--positive-soft);
+	--color-warning: var(--warning);
+	--color-warning-soft: var(--warning-soft);
+	--color-negative: var(--negative);
+	--color-negative-soft: var(--negative-soft);
+	--color-info: var(--info);
+	--color-info-soft: var(--info-soft);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-chart-6: var(--chart-6);
+
+	--radius-sm: calc(var(--radius-control) - 0.125rem);
+	--radius-md: var(--radius-control);
+	--radius-lg: var(--radius-card);
+	--radius-xl: var(--radius-sheet);
+
+	--text-display: 2.25rem;
+	--text-display--line-height: 1.1;
+	--text-display--letter-spacing: -0.02em;
+	--text-title: 1.5rem;
+	--text-title--line-height: 1.25;
+	--text-title--letter-spacing: -0.01em;
+
+	--ease-standard: var(--ease-standard);
+	--spacing-nav: var(--nav-bottom-height);
+	--container-content: var(--content-max);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/60;
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-rendering: optimizeLegibility;
+	}
+
+	body {
+		@apply min-h-dvh bg-background font-sans text-[0.9375rem] leading-6 text-foreground antialiased;
+		font-feature-settings: 'ss02';
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply font-semibold text-balance text-foreground;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-2;
+	}
+
+	button:not(:disabled),
+	[role='button']:not(:disabled) {
+		cursor: pointer;
+	}
+}
+
+@utility tabular {
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum', 'ss02';
+}
+
+@media print {
+	body {
+		@apply bg-white;
+	}
+
+	[data-print-hidden] {
+		display: none !important;
+	}
+
+	[data-print-root] {
+		border: 0;
+		padding: 0;
+	}
+}

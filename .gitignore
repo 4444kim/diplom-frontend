@@ -5,3 +5,5 @@ dist/
 .env
 .env.*
 !.env.example
+src/shared/api/contract.gen.ts
+src/routeTree.gen.ts

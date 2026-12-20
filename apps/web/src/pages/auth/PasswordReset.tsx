@@ -1,7 +1,0 @@
-import { Icon } from '../../shared/ui/Icon'
-import { useMutation } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { requestPasswordReset } from '../../features/auth/auth.api'
-import '../first-flow/first-flow.css'
-export function PasswordResetPage(){const [email,setEmail]=useState('');const mutation=useMutation({mutationFn:()=>requestPasswordReset(email.trim())});function submit(event:FormEvent){event.preventDefault();mutation.mutate()}return <main className="flow"><header className="flow-head"><Link to="/auth" aria-label="Назад"><Icon name="arrow-left" /></Link><strong>Восстановление доступа</strong></header>{mutation.isSuccess ? <section className="flow-card"><h1>Проверьте почту</h1><p>Если аккаунт существует и восстановление доступно, сервис отправит дальнейшие инструкции.</p><Link to="/auth">Вернуться ко входу</Link></section> : <><h1>Восстановить доступ</h1><p className="flow-muted">Укажите адрес, который использовали для входа.</p><form className="flow-form" onSubmit={submit}><label>Электронная почта<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>{mutation.isError && <p role="alert" className="flow-error">Не удалось отправить запрос. Попробуйте ещё раз.</p>}<button className="flow-primary" disabled={mutation.isPending}>{mutation.isPending?'Отправляем…':'Отправить инструкции'}</button></form></>}</main>}

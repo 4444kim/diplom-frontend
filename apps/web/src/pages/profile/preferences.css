@@ -1,8 +1,0 @@
-.preferences .preference-list { margin: 2rem 0 1rem; }
-.preferences .preference-list legend { margin-bottom: .5rem; }
-.preferences .preference-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e3e4e8; }
-.preferences .preference-row span { display: grid; gap: .3rem; }
-.preferences .preference-row small { color: #5a5e68; line-height: 1.4; }
-.preferences .preference-row input { flex: none; width: 1.35rem; min-height: 1.35rem; height: 1.35rem; margin: 0; accent-color: #1000e8; }
-.preferences .preference-row:has(input:disabled) { color: #666a73; }
-.preferences .preference-row input:focus-visible { outline: 2px solid #1000e8; outline-offset: 3px; }

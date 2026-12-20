@@ -1,0 +1,79 @@
+:root {
+	--color-ink: #1e2f44;
+	--color-ink-muted: #5b6b7e;
+	--color-ink-subtle: #8494a7;
+	--color-navy: #23466b;
+	--color-navy-strong: #1a3653;
+	--color-canvas: #f3f6fa;
+	--color-surface: #ffffff;
+	--color-tint: #e8f0f8;
+	--color-line: #d5dee8;
+	--color-line-strong: #b4c4d6;
+	--color-green: #285d52;
+	--color-green-tint: #e3f0ed;
+	--color-amber: #8a6a2b;
+	--color-amber-tint: #f8f0e2;
+	--color-red: #9b3b3b;
+	--color-red-tint: #f6e9e9;
+
+	--background: var(--color-canvas);
+	--foreground: var(--color-ink);
+	--card: var(--color-surface);
+	--card-foreground: var(--color-ink);
+	--popover: var(--color-surface);
+	--popover-foreground: var(--color-ink);
+	--primary: var(--color-navy);
+	--primary-hover: var(--color-navy-strong);
+	--primary-foreground: #ffffff;
+	--secondary: var(--color-tint);
+	--secondary-foreground: var(--color-navy);
+	--muted: #eef2f7;
+	--muted-foreground: var(--color-ink-muted);
+	--subtle-foreground: var(--color-ink-subtle);
+	--accent: var(--color-tint);
+	--accent-foreground: var(--color-navy);
+	--destructive: var(--color-red);
+	--destructive-foreground: #ffffff;
+	--border: var(--color-line);
+	--border-strong: var(--color-line-strong);
+	--input: var(--color-line-strong);
+	--ring: #5f86ad;
+	--positive: var(--color-green);
+	--positive-soft: var(--color-green-tint);
+	--warning: var(--color-amber);
+	--warning-soft: var(--color-amber-tint);
+	--negative: var(--color-red);
+	--negative-soft: var(--color-red-tint);
+	--info: var(--color-navy);
+	--info-soft: var(--color-tint);
+
+	--chart-1: #23466b;
+	--chart-2: #4f7fa8;
+	--chart-3: #8fb3d1;
+	--chart-4: #3f7d6e;
+	--chart-5: #b08c4a;
+	--chart-6: #9aa7b6;
+	--chart-forecast: #8fb3d1;
+	--chart-grid: #e3e9f0;
+
+	--radius-control: 0.5rem;
+	--radius-card: 0.875rem;
+	--radius-sheet: 1.25rem;
+
+	--duration-fast: 120ms;
+	--duration-base: 200ms;
+	--duration-slow: 320ms;
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+	--nav-bottom-height: 4rem;
+	--content-max: 64rem;
+	--safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--duration-fast: 0ms;
+		--duration-base: 0ms;
+		--duration-slow: 0ms;
+	}
+}

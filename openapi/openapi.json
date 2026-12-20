@@ -1,0 +1,6601 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "Health_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "`{ \"status\": \"ok\" }`"
+          }
+        },
+        "summary": "Процесс жив",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "Health_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Готов принимать запросы"
+          },
+          "503": {
+            "description": "Зависимость недоступна"
+          }
+        },
+        "summary": "Доступны Postgres и Redis",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "Auth_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Аккаунт создан, refresh-токен — в httpOnly-cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Регистрация по email и паролю",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "Auth_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Вход выполнен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Вход",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "Auth_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Сессия продлена, cookie заменена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Новый access-токен по refresh-cookie",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "Auth_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Сессия завершена"
+          }
+        },
+        "summary": "Выход: refresh-токен отзывается",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-reset": {
+      "post": {
+        "operationId": "Auth_requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Если аккаунт есть, ссылка отправлена"
+          }
+        },
+        "summary": "Запросить ссылку восстановления пароля",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-reset/confirm": {
+      "post": {
+        "operationId": "Auth_confirmPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Пароль изменён, все сессии завершены"
+          },
+          "400": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Задать новый пароль по токену из ссылки",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "Accounts_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Аккаунт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AccountResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Текущий пользователь",
+        "tags": [
+          "Account"
+        ]
+      },
+      "delete": {
+        "operationId": "Accounts_remove",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Аккаунт удалён"
+          },
+          "422": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Удалить аккаунт и все данные",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "operationId": "Accounts_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Файл с данными",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Выгрузка всех данных пользователя в JSON",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/api/v1/profiles/current": {
+      "get": {
+        "operationId": "RiskProfiles_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Последняя версия или null, если анкета не заполнена",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ProfileResponse"
+                        }
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Текущие инвестиционные параметры",
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
+    "/api/v1/profiles": {
+      "get": {
+        "operationId": "RiskProfiles_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Версии параметров",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfileResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Все версии параметров, новые первыми",
+        "tags": [
+          "Profiles"
+        ]
+      },
+      "post": {
+        "operationId": "RiskProfiles_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Версия создана",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProfileResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Сохранить новую версию параметров",
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
+    "/api/v1/instruments": {
+      "get": {
+        "operationId": "Market_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "ETF"
+              ]
+            }
+          },
+          {
+            "name": "sector",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exchange",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "watchlist",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ticker",
+              "type": "string",
+              "enum": [
+                "ticker",
+                "name",
+                "change_1d"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница инструментов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "total",
+                    "page",
+                    "page_size",
+                    "total_pages"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InstrumentResponse"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "total_pages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Инструменты с фильтрами, поиском и сортировкой",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/instruments/filters": {
+      "get": {
+        "operationId": "Market_filters",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Секторы, биржи и типы",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InstrumentFiltersResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Значения фильтров списка",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/instruments/{ticker}": {
+      "get": {
+        "operationId": "Market_detail",
+        "parameters": [
+          {
+            "name": "ticker",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "AAPL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Инструмент",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InstrumentDetailResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Карточка инструмента с описательной статистикой",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/instruments/{ticker}/prices": {
+      "get": {
+        "operationId": "Market_prices",
+        "parameters": [
+          {
+            "name": "ticker",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "AAPL",
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "1Y",
+              "type": "string",
+              "enum": [
+                "1M",
+                "3M",
+                "6M",
+                "1Y",
+                "3Y",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "USD",
+              "type": "string",
+              "enum": [
+                "USD",
+                "KZT"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ряд цен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PriceSeriesResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ряд цен закрытия за период",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/instruments/{ticker}/assessment": {
+      "get": {
+        "operationId": "Market_assessment",
+        "parameters": [
+          {
+            "name": "ticker",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "AAPL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Прогноз модели",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AssessmentResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Оценка инструмента моделью",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/watchlist": {
+      "get": {
+        "operationId": "Market_watchlistItems",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Инструменты",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InstrumentResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Избранное",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/watchlist/{ticker}": {
+      "put": {
+        "operationId": "Market_addToWatchlist",
+        "parameters": [
+          {
+            "name": "ticker",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "AAPL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Добавлено"
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Добавить в избранное",
+        "tags": [
+          "Market"
+        ]
+      },
+      "delete": {
+        "operationId": "Market_removeFromWatchlist",
+        "parameters": [
+          {
+            "name": "ticker",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "AAPL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Убрано"
+          }
+        },
+        "summary": "Убрать из избранного",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/data-sources": {
+      "get": {
+        "operationId": "Market_dataSources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Источники",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DataSourceResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Свежесть источников данных",
+        "tags": [
+          "Market"
+        ]
+      }
+    },
+    "/api/v1/alerts": {
+      "get": {
+        "operationId": "Alerts_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ANALYSIS",
+                "PORTFOLIO",
+                "DATA"
+              ]
+            }
+          },
+          {
+            "name": "unread",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница событий",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "total",
+                    "page",
+                    "page_size",
+                    "total_pages"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AlertResponse"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "total_pages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "События, новые первыми",
+        "tags": [
+          "Alerts"
+        ]
+      }
+    },
+    "/api/v1/alerts/unread-count": {
+      "get": {
+        "operationId": "Alerts_unreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Счётчик",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UnreadCountResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Число непрочитанных событий",
+        "tags": [
+          "Alerts"
+        ]
+      }
+    },
+    "/api/v1/alerts/read-all": {
+      "post": {
+        "operationId": "Alerts_readAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Готово"
+          }
+        },
+        "summary": "Отметить все события прочитанными",
+        "tags": [
+          "Alerts"
+        ]
+      }
+    },
+    "/api/v1/alerts/{alertId}/read": {
+      "post": {
+        "operationId": "Alerts_read",
+        "parameters": [
+          {
+            "name": "alertId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Готово"
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Отметить событие прочитанным",
+        "tags": [
+          "Alerts"
+        ]
+      }
+    },
+    "/api/v1/notification-settings": {
+      "get": {
+        "operationId": "Alerts_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Настройки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NotificationSettingResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Настройки уведомлений по категориям",
+        "tags": [
+          "Alerts"
+        ]
+      },
+      "patch": {
+        "operationId": "Alerts_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Настройки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NotificationSettingResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Изменить настройки уведомлений",
+        "tags": [
+          "Alerts"
+        ]
+      }
+    },
+    "/api/v1/analysis-runs": {
+      "post": {
+        "operationId": "Analysis_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Расчёт в очереди",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RunResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Запустить расчёт по текущим параметрам",
+        "tags": [
+          "Analysis"
+        ]
+      },
+      "get": {
+        "operationId": "Analysis_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "QUEUED",
+                "RUNNING",
+                "READY",
+                "INFEASIBLE",
+                "INSUFFICIENT_DATA",
+                "FAILED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Страница расчётов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "total",
+                    "page",
+                    "page_size",
+                    "total_pages"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RunSummaryResponse"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "total_pages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "История расчётов",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/analysis-runs/{runId}": {
+      "get": {
+        "operationId": "Analysis_get",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Расчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RunResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Расчёт: статус, вводные и результат",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/analysis-runs/{runId}/cancel": {
+      "post": {
+        "operationId": "Analysis_cancel",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Расчёт отменён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RunResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Отменить расчёт",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/analysis-runs/{runId}/outcome": {
+      "get": {
+        "operationId": "Analysis_outcome",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Исход расчёта",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OutcomeResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Исход: прогноз против факта",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/model-info": {
+      "get": {
+        "operationId": "Analysis_model",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Модель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ModelInfoResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Карточка модели",
+        "tags": [
+          "Analysis"
+        ]
+      }
+    },
+    "/api/v1/portfolios": {
+      "post": {
+        "operationId": "Portfolios_save",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePortfolioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Портфель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortfolioResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Сохранить готовый расчёт как портфель",
+        "tags": [
+          "Portfolios"
+        ]
+      },
+      "get": {
+        "operationId": "Portfolios_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ACTIVE",
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ARCHIVED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Портфели",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PortfolioSummaryResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Портфели с текущей оценкой",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}": {
+      "get": {
+        "operationId": "Portfolios_get",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Портфель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortfolioResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Обзор портфеля: оценка и позиции",
+        "tags": [
+          "Portfolios"
+        ]
+      },
+      "patch": {
+        "operationId": "Portfolios_rename",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenamePortfolioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Портфель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortfolioResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Переименовать портфель",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/archive": {
+      "post": {
+        "operationId": "Portfolios_archive",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Портфель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortfolioResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Перенести портфель в архив",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/valuations": {
+      "get": {
+        "operationId": "Portfolios_valuations",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "3M",
+              "type": "string",
+              "enum": [
+                "1M",
+                "3M",
+                "6M",
+                "1Y",
+                "ALL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ряд стоимости",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ValuationSeriesResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "График стоимости портфеля в KZT",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/attribution": {
+      "get": {
+        "operationId": "Portfolios_attribution",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ALL",
+              "type": "string",
+              "enum": [
+                "1D",
+                "1W",
+                "1M",
+                "3M",
+                "ALL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Атрибуция",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributionResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Изменение стоимости: эффект цены и эффект курса",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/risk": {
+      "get": {
+        "operationId": "Portfolios_risk",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Риск",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RiskResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Риск и диверсификация",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/versions": {
+      "get": {
+        "operationId": "Portfolios_versions",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Версии",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/VersionSummaryResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Версии портфеля, новые первыми",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolio-versions/{versionId}": {
+      "get": {
+        "operationId": "Portfolios_version",
+        "parameters": [
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Версия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VersionResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Версия портфеля",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/observation": {
+      "get": {
+        "operationId": "Portfolios_observation",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Наблюдение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ObservationResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Наблюдение за портфелем",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/observation/start": {
+      "post": {
+        "operationId": "Portfolios_startObservation",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartObservationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Наблюдение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ObservationResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Начать наблюдение: фиксирует стартовую стоимость",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/observation/complete": {
+      "post": {
+        "operationId": "Portfolios_completeObservation",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Наблюдение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ObservationResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Завершить наблюдение: фиксирует конечную стоимость",
+        "tags": [
+          "Portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/optimizations": {
+      "post": {
+        "operationId": "Optimizations_create",
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOptimizationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "В очереди",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OptimizationResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Запустить оптимизацию портфеля",
+        "tags": [
+          "Optimizations"
+        ]
+      }
+    },
+    "/api/v1/optimizations/{runId}": {
+      "get": {
+        "operationId": "Optimizations_get",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Оптимизация",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OptimizationResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Оптимизация: статус и сравнение «Было / Предложено»",
+        "tags": [
+          "Optimizations"
+        ]
+      }
+    },
+    "/api/v1/optimizations/{runId}/save": {
+      "post": {
+        "operationId": "Optimizations_save",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Новая версия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VersionSummaryResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Сохранить предложение как новую версию портфеля",
+        "tags": [
+          "Optimizations"
+        ]
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "operationId": "Home_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Главная",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HomeResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Главная: портфель, последний расчёт, события, свежесть данных",
+        "tags": [
+          "Home"
+        ]
+      }
+    },
+    "/api/v1/daily-brief": {
+      "get": {
+        "operationId": "Home_brief",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Сводка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DailyBriefResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Дневная сводка по портфелю",
+        "tags": [
+          "Home"
+        ]
+      }
+    },
+    "/api/v1/reports/preview": {
+      "post": {
+        "operationId": "Reports_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Содержимое отчёта",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReportDocumentResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Предпросмотр отчёта: то же содержимое, что в PDF",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "operationId": "Reports_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Отчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Создать отчёт",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/{reportId}": {
+      "get": {
+        "operationId": "Reports_get",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Отчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Отчёт",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/{reportId}/file": {
+      "get": {
+        "operationId": "Reports_file",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "PDF отчёта",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/imports": {
+      "post": {
+        "operationId": "Imports_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Строки с проверкой",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Загрузить CSV с позициями на проверку",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/api/v1/imports/{importId}": {
+      "get": {
+        "operationId": "Imports_get",
+        "parameters": [
+          {
+            "name": "importId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Импорт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Импорт и его строки",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/api/v1/import-rows/{rowId}": {
+      "patch": {
+        "operationId": "Imports_updateRow",
+        "parameters": [
+          {
+            "name": "rowId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateImportRowRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Импорт после проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Исправить строку импорта",
+        "tags": [
+          "Imports"
+        ]
+      },
+      "delete": {
+        "operationId": "Imports_removeRow",
+        "parameters": [
+          {
+            "name": "rowId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Импорт после проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Удалить строку импорта",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/api/v1/imports/{importId}/confirm": {
+      "post": {
+        "operationId": "Imports_confirm",
+        "parameters": [
+          {
+            "name": "importId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Ключ повтора: тот же ключ и тело возвращают прежний ответ",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Импорт с портфелем",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImportResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Подтвердить импорт: создаёт портфель",
+        "tags": [
+          "Imports"
+        ]
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Обзор платформы",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOverviewResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Пользователи",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminUserResponse"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Investment DSS API",
+    "description": "API системы поддержки инвестиционных решений. Ответы — в конверте `{ data }`, поля — snake_case.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "JWT": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "ErrorDetailResponse": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "field",
+          "messages"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "number",
+            "example": 404
+          },
+          "code": {
+            "type": "string",
+            "example": "PORTFOLIO_NOT_FOUND"
+          },
+          "message": {
+            "type": "string",
+            "example": "Портфель не найден"
+          },
+          "request_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string"
+          },
+          "field_path": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetailResponse"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "status",
+          "code",
+          "message",
+          "request_id",
+          "path"
+        ]
+      },
+      "SessionUserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "INVESTOR",
+              "ADMIN"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "Access-токен JWT для заголовка Authorization"
+          },
+          "expires_in": {
+            "type": "number",
+            "description": "Через сколько секунд токен истечёт",
+            "example": 900
+          },
+          "user": {
+            "$ref": "#/components/schemas/SessionUserResponse"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ]
+      },
+      "CredentialsRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "investor@example.com",
+            "description": "Email или логин"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "investor@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "PasswordResetConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Токен из ссылки восстановления"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "AccountResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "INVESTOR",
+              "ADMIN"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "created_at",
+          "role"
+        ]
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Текущий пароль"
+          },
+          "confirmation": {
+            "type": "string",
+            "example": "УДАЛИТЬ",
+            "description": "Слово «УДАЛИТЬ»"
+          }
+        },
+        "required": [
+          "password",
+          "confirmation"
+        ]
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "description": "Номер версии параметров, с 1"
+          },
+          "capital_kzt": {
+            "type": "string",
+            "example": "500000.00"
+          },
+          "reserve_kzt": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "investable_kzt": {
+            "type": "string",
+            "example": "500000.00",
+            "description": "Сумма без резерва"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "max_loss_pct": {
+            "type": "number"
+          },
+          "target_annual_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "instrument_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "ETF"
+              ]
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "capital_kzt",
+          "reserve_kzt",
+          "investable_kzt",
+          "horizon_months",
+          "max_loss_pct",
+          "target_annual_pct",
+          "instrument_types",
+          "created_at"
+        ]
+      },
+      "CreateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "capital_kzt": {
+            "type": "number",
+            "example": 500000,
+            "minimum": 10000
+          },
+          "reserve_kzt": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0
+          },
+          "horizon_months": {
+            "type": "number",
+            "example": 12,
+            "minimum": 1,
+            "maximum": 120
+          },
+          "max_loss_pct": {
+            "type": "number",
+            "example": 10,
+            "minimum": 1,
+            "maximum": 50
+          },
+          "target_annual_pct": {
+            "type": "number",
+            "example": 12,
+            "minimum": 0,
+            "maximum": 100,
+            "nullable": true
+          },
+          "instrument_types": {
+            "type": "array",
+            "example": [
+              "STOCK",
+              "ETF"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "ETF"
+              ]
+            }
+          }
+        },
+        "required": [
+          "capital_kzt",
+          "reserve_kzt",
+          "horizon_months",
+          "max_loss_pct",
+          "instrument_types"
+        ]
+      },
+      "InstrumentResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "example": "AAPL"
+          },
+          "name": {
+            "type": "string",
+            "example": "Apple Inc."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "ETF"
+            ]
+          },
+          "exchange": {
+            "type": "string",
+            "example": "NASDAQ"
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "logo_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "last_price_usd": {
+            "type": "string",
+            "nullable": true,
+            "example": "189.2500",
+            "description": "USD"
+          },
+          "change_1d_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Дата цены"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ALPACA",
+              "NBRK",
+              "TEST"
+            ],
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean",
+            "description": "Цена из тестовых данных"
+          },
+          "in_watchlist": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "type",
+          "exchange",
+          "sector",
+          "logo_url",
+          "last_price_usd",
+          "change_1d_pct",
+          "as_of",
+          "provider",
+          "is_test",
+          "in_watchlist"
+        ]
+      },
+      "InstrumentFiltersResponse": {
+        "type": "object",
+        "properties": {
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "ETF"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sectors",
+          "exchanges",
+          "types"
+        ]
+      },
+      "InstrumentStatsResponse": {
+        "type": "object",
+        "properties": {
+          "high_52w_usd": {
+            "type": "string",
+            "nullable": true,
+            "example": "199.6200"
+          },
+          "low_52w_usd": {
+            "type": "string",
+            "nullable": true,
+            "example": "164.0800"
+          },
+          "return_1y_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Изменение за год, %"
+          },
+          "volatility_1y_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Годовая волатильность, %"
+          },
+          "max_drawdown_1y_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Максимальная просадка за год, %"
+          },
+          "history_from": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "bars_count": {
+            "type": "number"
+          },
+          "enough_history": {
+            "type": "boolean",
+            "description": "Хватает ли истории для расчёта"
+          }
+        },
+        "required": [
+          "high_52w_usd",
+          "low_52w_usd",
+          "return_1y_pct",
+          "volatility_1y_pct",
+          "max_drawdown_1y_pct",
+          "history_from",
+          "bars_count",
+          "enough_history"
+        ]
+      },
+      "InstrumentDetailResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "example": "AAPL"
+          },
+          "name": {
+            "type": "string",
+            "example": "Apple Inc."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "ETF"
+            ]
+          },
+          "exchange": {
+            "type": "string",
+            "example": "NASDAQ"
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "logo_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "last_price_usd": {
+            "type": "string",
+            "nullable": true,
+            "example": "189.2500",
+            "description": "USD"
+          },
+          "change_1d_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Дата цены"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ALPACA",
+              "NBRK",
+              "TEST"
+            ],
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean",
+            "description": "Цена из тестовых данных"
+          },
+          "in_watchlist": {
+            "type": "boolean"
+          },
+          "country": {
+            "type": "string",
+            "example": "US"
+          },
+          "currency": {
+            "type": "string",
+            "example": "USD"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/InstrumentStatsResponse"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "type",
+          "exchange",
+          "sector",
+          "logo_url",
+          "last_price_usd",
+          "change_1d_pct",
+          "as_of",
+          "provider",
+          "is_test",
+          "in_watchlist",
+          "country",
+          "currency",
+          "stats"
+        ]
+      },
+      "SeriesPointResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ]
+      },
+      "PriceSeriesResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "KZT"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "1M",
+              "3M",
+              "6M",
+              "1Y",
+              "3Y",
+              "ALL"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPointResponse"
+            }
+          },
+          "change_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Изменение за период, %"
+          },
+          "is_test": {
+            "type": "boolean",
+            "description": "В ряду есть тестовые данные"
+          }
+        },
+        "required": [
+          "ticker",
+          "currency",
+          "period",
+          "points",
+          "change_pct",
+          "is_test"
+        ]
+      },
+      "FactorResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "number",
+            "description": "Вклад фактора, знак — направление"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "impact"
+        ]
+      },
+      "AssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "POSITIVE",
+              "NEUTRAL",
+              "NEGATIVE"
+            ]
+          },
+          "expected_return_pct": {
+            "type": "number",
+            "description": "Прогноз модели, % за горизонт"
+          },
+          "volatility_pct": {
+            "type": "number"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactorResponse"
+            }
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "model_version": {
+            "type": "string"
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticker",
+          "signal",
+          "expected_return_pct",
+          "volatility_pct",
+          "horizon_months",
+          "factors",
+          "as_of",
+          "model_version",
+          "is_test"
+        ]
+      },
+      "DataSourceResponse": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "MARKET_BARS",
+              "FX_RATES"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "ALPACA",
+              "NBRK",
+              "TEST"
+            ],
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "STALE",
+              "FAILED",
+              "NEVER_SYNCED",
+              "NOT_CONFIGURED"
+            ]
+          },
+          "data_as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "last_success_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "last_attempt_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "last_error_code": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "provider",
+          "status",
+          "data_as_of",
+          "last_success_at",
+          "last_attempt_at",
+          "last_error_code"
+        ]
+      },
+      "AlertTargetResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "analysis",
+              "optimization",
+              "portfolio"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ]
+      },
+      "AlertResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "PORTFOLIO",
+              "DATA"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "example": "analysis.ready"
+          },
+          "title": {
+            "type": "string"
+          },
+          "target": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertTargetResponse"
+              }
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "kind",
+          "title",
+          "target",
+          "reason_code",
+          "created_at",
+          "read_at"
+        ]
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unread"
+        ]
+      },
+      "NotificationSettingResponse": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "PORTFOLIO",
+              "DATA"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "enabled"
+        ]
+      },
+      "NotificationSettingInput": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "PORTFOLIO",
+              "DATA"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "enabled"
+        ]
+      },
+      "UpdateSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSettingInput"
+            }
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "RunParamsResponse": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "profile_version": {
+            "type": "number"
+          },
+          "capital_kzt": {
+            "type": "string",
+            "example": "500000.00",
+            "description": "Сумма к размещению, ₸"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "max_loss_pct": {
+            "type": "number"
+          },
+          "target_annual_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "instrument_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STOCK",
+                "ETF"
+              ]
+            }
+          },
+          "include_tickers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "profile_id",
+          "profile_version",
+          "capital_kzt",
+          "horizon_months",
+          "max_loss_pct",
+          "target_annual_pct",
+          "instrument_types",
+          "include_tickers"
+        ]
+      },
+      "AllocationItemResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "ETF"
+            ]
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "weight": {
+            "type": "number",
+            "description": "Доля, 0–1"
+          },
+          "amount_kzt": {
+            "type": "string",
+            "example": "125000.00"
+          },
+          "price_usd": {
+            "type": "string",
+            "example": "189.2500"
+          },
+          "expected_return_pct": {
+            "type": "number"
+          },
+          "volatility_pct": {
+            "type": "number"
+          },
+          "risk_contribution_pct": {
+            "type": "number",
+            "description": "Вклад в риск портфеля, %"
+          },
+          "rationale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "type",
+          "sector",
+          "weight",
+          "amount_kzt",
+          "price_usd",
+          "expected_return_pct",
+          "volatility_pct",
+          "risk_contribution_pct",
+          "rationale"
+        ]
+      },
+      "IntervalResponse": {
+        "type": "object",
+        "properties": {
+          "low": {
+            "type": "number"
+          },
+          "mid": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "mid",
+          "high"
+        ]
+      },
+      "MetricsResponse": {
+        "type": "object",
+        "properties": {
+          "expected_return_pct": {
+            "description": "Ожидаемая доходность за горизонт, %",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalResponse"
+              }
+            ]
+          },
+          "volatility_pct": {
+            "type": "number",
+            "description": "Годовая волатильность, %"
+          },
+          "var_95_pct": {
+            "type": "number",
+            "description": "VaR 95%, %"
+          },
+          "cvar_95_pct": {
+            "type": "number",
+            "description": "CVaR 95%, %"
+          },
+          "max_drawdown_pct": {
+            "type": "number",
+            "description": "Максимальная просадка, %"
+          }
+        },
+        "required": [
+          "expected_return_pct",
+          "volatility_pct",
+          "var_95_pct",
+          "cvar_95_pct",
+          "max_drawdown_pct"
+        ]
+      },
+      "StressResponse": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "loss_pct": {
+            "type": "number",
+            "description": "Потеря портфеля в сценарии, %"
+          }
+        },
+        "required": [
+          "scenario",
+          "description",
+          "loss_pct"
+        ]
+      },
+      "ExplanationResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "factors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FactorResponse"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "summary",
+          "factors",
+          "assumptions"
+        ]
+      },
+      "WeightResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "description": "Доля, 0–1"
+          }
+        },
+        "required": [
+          "ticker",
+          "weight"
+        ]
+      },
+      "AlternativeResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "allocation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightResponse"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/MetricsResponse"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "allocation",
+          "metrics"
+        ]
+      },
+      "RunResultResponse": {
+        "type": "object",
+        "properties": {
+          "allocation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationItemResponse"
+            }
+          },
+          "metrics": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "stress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StressResponse"
+            }
+          },
+          "explanation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationResponse"
+              }
+            ]
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlternativeResponse"
+            }
+          },
+          "usd_kzt": {
+            "type": "string",
+            "nullable": true,
+            "example": "470.250000"
+          }
+        },
+        "required": [
+          "allocation",
+          "metrics",
+          "stress",
+          "explanation",
+          "alternatives",
+          "usd_kzt"
+        ]
+      },
+      "RunResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "INFEASIBLE",
+              "INSUFFICIENT_DATA",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "nullable": true,
+            "description": "Машинная причина отказа"
+          },
+          "field_path": {
+            "type": "string",
+            "nullable": true,
+            "description": "Поле параметров, к которому вернуться"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "params": {
+            "$ref": "#/components/schemas/RunParamsResponse"
+          },
+          "result": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunResultResponse"
+              }
+            ]
+          },
+          "missing_tickers": {
+            "description": "Инструменты без достаточной истории",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model_version": {
+            "type": "string",
+            "nullable": true
+          },
+          "data_version": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "source_portfolio_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "reason_code",
+          "field_path",
+          "as_of",
+          "params",
+          "result",
+          "missing_tickers",
+          "model_version",
+          "data_version",
+          "is_test",
+          "source_portfolio_id",
+          "portfolio_id",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ]
+      },
+      "CreateRunRequest": {
+        "type": "object",
+        "properties": {
+          "include_tickers": {
+            "example": [
+              "AAPL"
+            ],
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_portfolio_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RunSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "INFEASIBLE",
+              "INSUFFICIENT_DATA",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата рыночных данных"
+          },
+          "capital_kzt": {
+            "type": "string",
+            "example": "500000.00"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "max_loss_pct": {
+            "type": "number"
+          },
+          "expected_return_pct": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalResponse"
+              }
+            ]
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "reason_code",
+          "as_of",
+          "capital_kzt",
+          "horizon_months",
+          "max_loss_pct",
+          "expected_return_pct",
+          "positions_count",
+          "is_test",
+          "portfolio_id",
+          "created_at",
+          "finished_at"
+        ]
+      },
+      "OutcomePositionResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "start_price_usd": {
+            "type": "string",
+            "example": "189.2500"
+          },
+          "end_price_usd": {
+            "type": "string",
+            "nullable": true
+          },
+          "return_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Изменение цены в USD, %"
+          }
+        },
+        "required": [
+          "ticker",
+          "weight",
+          "start_price_usd",
+          "end_price_usd",
+          "return_pct"
+        ]
+      },
+      "OutcomeResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_OUTCOME",
+              "EVALUATED",
+              "OUTCOME_UNAVAILABLE"
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "horizon_end": {
+            "type": "string",
+            "format": "date",
+            "description": "Конец горизонта"
+          },
+          "evaluated_on": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Дата цен для оценки"
+          },
+          "progress_pct": {
+            "type": "number",
+            "description": "Прошедшая доля горизонта, %"
+          },
+          "predicted_return_pct": {
+            "nullable": true,
+            "description": "Прогноз за горизонт, %",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalResponse"
+              }
+            ]
+          },
+          "observed_return_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Наблюдаемая доходность в KZT, %"
+          },
+          "within_range": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Факт внутри интервала прогноза"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutcomePositionResponse"
+            }
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "as_of",
+          "horizon_end",
+          "evaluated_on",
+          "progress_pct",
+          "predicted_return_pct",
+          "observed_return_pct",
+          "within_range",
+          "positions",
+          "is_test"
+        ]
+      },
+      "TrainedPeriodResponse": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "ModelInfoResponse": {
+        "type": "object",
+        "properties": {
+          "model_version": {
+            "type": "string"
+          },
+          "model_type": {
+            "type": "string"
+          },
+          "trained_period": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainedPeriodResponse"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model_version",
+          "model_type",
+          "trained_period",
+          "description",
+          "limitations",
+          "is_test"
+        ]
+      },
+      "ValuationResponse": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Дата цен"
+          },
+          "usd_kzt": {
+            "type": "string",
+            "nullable": true,
+            "example": "470.250000"
+          },
+          "value_kzt": {
+            "type": "string",
+            "example": "512340.55",
+            "description": "Текущая виртуальная стоимость, ₸"
+          },
+          "invested_kzt": {
+            "type": "string",
+            "example": "500000.00",
+            "description": "Начальный капитал портфеля, ₸"
+          },
+          "pnl_kzt": {
+            "type": "string",
+            "example": "12340.55"
+          },
+          "pnl_pct": {
+            "type": "number"
+          },
+          "day_change_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "day_change_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "as_of",
+          "usd_kzt",
+          "value_kzt",
+          "invested_kzt",
+          "pnl_kzt",
+          "pnl_pct",
+          "day_change_kzt",
+          "day_change_pct",
+          "is_test"
+        ]
+      },
+      "ObservationSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "ACTIVE",
+              "COMPLETED"
+            ]
+          },
+          "started_on": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          }
+        },
+        "required": [
+          "status",
+          "started_on"
+        ]
+      },
+      "PositionResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "ETF"
+            ]
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "example": "12.34567890"
+          },
+          "entry_price_usd": {
+            "type": "string",
+            "example": "189.2500"
+          },
+          "last_price_usd": {
+            "type": "string",
+            "nullable": true
+          },
+          "value_kzt": {
+            "type": "string",
+            "example": "125000.00"
+          },
+          "target_weight": {
+            "type": "number",
+            "description": "Доля при создании версии, 0–1"
+          },
+          "current_weight": {
+            "type": "number",
+            "description": "Текущая доля, 0–1"
+          },
+          "pnl_kzt": {
+            "type": "string"
+          },
+          "pnl_pct": {
+            "type": "number"
+          },
+          "day_change_pct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "type",
+          "sector",
+          "quantity",
+          "entry_price_usd",
+          "last_price_usd",
+          "value_kzt",
+          "target_weight",
+          "current_weight",
+          "pnl_kzt",
+          "pnl_pct",
+          "day_change_pct"
+        ]
+      },
+      "PortfolioResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "valuation": {
+            "$ref": "#/components/schemas/ValuationResponse"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/ObservationSummaryResponse"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version_source": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "OPTIMIZATION",
+              "IMPORT"
+            ]
+          },
+          "priced_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Дата цен версии"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionResponse"
+            }
+          },
+          "metrics": {
+            "nullable": true,
+            "description": "Прогноз модели на дату версии",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "origin_analysis_run_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "archived_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "version",
+          "positions_count",
+          "valuation",
+          "observation",
+          "is_test",
+          "created_at",
+          "version_id",
+          "version_source",
+          "priced_on",
+          "positions",
+          "metrics",
+          "origin_analysis_run_id",
+          "archived_at"
+        ]
+      },
+      "SavePortfolioRequest": {
+        "type": "object",
+        "properties": {
+          "analysis_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Готовый расчёт"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "analysis_run_id"
+        ]
+      },
+      "PortfolioSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "valuation": {
+            "$ref": "#/components/schemas/ValuationResponse"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/ObservationSummaryResponse"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "version",
+          "positions_count",
+          "valuation",
+          "observation",
+          "is_test",
+          "created_at"
+        ]
+      },
+      "RenamePortfolioRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ValuationSeriesResponse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "1M",
+              "3M",
+              "6M",
+              "1Y",
+              "ALL"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPointResponse"
+            }
+          },
+          "version_dates": {
+            "description": "Даты смены версий",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "period",
+          "points",
+          "version_dates",
+          "is_test"
+        ]
+      },
+      "PositionAttributionResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "start_value_kzt": {
+            "type": "string"
+          },
+          "end_value_kzt": {
+            "type": "string"
+          },
+          "change_kzt": {
+            "type": "string"
+          },
+          "price_effect_kzt": {
+            "type": "string"
+          },
+          "fx_effect_kzt": {
+            "type": "string"
+          },
+          "contribution_pct": {
+            "type": "number",
+            "description": "Вклад в изменение портфеля, п.п."
+          }
+        },
+        "required": [
+          "ticker",
+          "start_value_kzt",
+          "end_value_kzt",
+          "change_kzt",
+          "price_effect_kzt",
+          "fx_effect_kzt",
+          "contribution_pct"
+        ]
+      },
+      "AttributionResponse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "1D",
+              "1W",
+              "1M",
+              "3M",
+              "ALL"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "start_value_kzt": {
+            "type": "string"
+          },
+          "end_value_kzt": {
+            "type": "string"
+          },
+          "change_kzt": {
+            "type": "string"
+          },
+          "change_pct": {
+            "type": "number"
+          },
+          "price_effect_kzt": {
+            "type": "string",
+            "description": "Эффект цен в USD, ₸"
+          },
+          "fx_effect_kzt": {
+            "type": "string",
+            "description": "Эффект курса USD/KZT, ₸"
+          },
+          "usd_kzt_start": {
+            "type": "string"
+          },
+          "usd_kzt_end": {
+            "type": "string"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionAttributionResponse"
+            }
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "period",
+          "from",
+          "to",
+          "start_value_kzt",
+          "end_value_kzt",
+          "change_kzt",
+          "change_pct",
+          "price_effect_kzt",
+          "fx_effect_kzt",
+          "usd_kzt_start",
+          "usd_kzt_end",
+          "positions",
+          "is_test"
+        ]
+      },
+      "HistoricalRiskResponse": {
+        "type": "object",
+        "properties": {
+          "volatility_1y_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_drawdown_1y_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "return_1y_pct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "volatility_1y_pct",
+          "max_drawdown_1y_pct",
+          "return_1y_pct"
+        ]
+      },
+      "ConcentrationResponse": {
+        "type": "object",
+        "properties": {
+          "top_ticker": {
+            "type": "string",
+            "nullable": true
+          },
+          "top_weight_pct": {
+            "type": "number"
+          },
+          "hhi": {
+            "type": "number",
+            "description": "Индекс Херфиндаля, 0–1"
+          },
+          "effective_positions": {
+            "type": "number",
+            "description": "Эффективное число позиций"
+          }
+        },
+        "required": [
+          "top_ticker",
+          "top_weight_pct",
+          "hhi",
+          "effective_positions"
+        ]
+      },
+      "BreakdownItemResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight_pct": {
+            "type": "number",
+            "description": "Доля, %"
+          }
+        },
+        "required": [
+          "name",
+          "weight_pct"
+        ]
+      },
+      "RiskContributionResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "weight_pct": {
+            "type": "number"
+          },
+          "volatility_1y_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "risk_contribution_pct": {
+            "type": "number",
+            "description": "Вклад в риск портфеля по истории, %"
+          }
+        },
+        "required": [
+          "ticker",
+          "weight_pct",
+          "volatility_1y_pct",
+          "risk_contribution_pct"
+        ]
+      },
+      "RiskResponse": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "model": {
+            "nullable": true,
+            "description": "Прогноз модели на дату версии",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "historical": {
+            "description": "Текущий состав на истории за год",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HistoricalRiskResponse"
+              }
+            ]
+          },
+          "max_loss_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Допустимая потеря из параметров, %"
+          },
+          "limit_status": {
+            "type": "string",
+            "enum": [
+              "WITHIN",
+              "NEAR",
+              "ABOVE",
+              "UNKNOWN"
+            ]
+          },
+          "concentration": {
+            "$ref": "#/components/schemas/ConcentrationResponse"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreakdownItemResponse"
+            }
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreakdownItemResponse"
+            }
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskContributionResponse"
+            }
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "as_of",
+          "model",
+          "historical",
+          "max_loss_pct",
+          "limit_status",
+          "concentration",
+          "sectors",
+          "types",
+          "contributions",
+          "is_test"
+        ]
+      },
+      "VersionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "OPTIMIZATION",
+              "IMPORT"
+            ]
+          },
+          "capital_kzt": {
+            "type": "string",
+            "example": "500000.00"
+          },
+          "priced_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "usd_kzt": {
+            "type": "string",
+            "example": "470.250000"
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "analysis_run_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "optimization_run_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "portfolio_id",
+          "version",
+          "source",
+          "capital_kzt",
+          "priced_on",
+          "usd_kzt",
+          "positions_count",
+          "analysis_run_id",
+          "optimization_run_id",
+          "is_test",
+          "created_at"
+        ]
+      },
+      "VersionPositionResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "entry_price_usd": {
+            "type": "string"
+          },
+          "value_kzt": {
+            "type": "string",
+            "description": "Стоимость на дату версии, ₸"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "weight",
+          "quantity",
+          "entry_price_usd",
+          "value_kzt"
+        ]
+      },
+      "VersionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "OPTIMIZATION",
+              "IMPORT"
+            ]
+          },
+          "capital_kzt": {
+            "type": "string",
+            "example": "500000.00"
+          },
+          "priced_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "usd_kzt": {
+            "type": "string",
+            "example": "470.250000"
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "analysis_run_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "optimization_run_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionPositionResponse"
+            }
+          },
+          "metrics": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "portfolio_id",
+          "version",
+          "source",
+          "capital_kzt",
+          "priced_on",
+          "usd_kzt",
+          "positions_count",
+          "analysis_run_id",
+          "optimization_run_id",
+          "is_test",
+          "created_at",
+          "positions",
+          "metrics"
+        ]
+      },
+      "ObservationResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "ACTIVE",
+              "COMPLETED"
+            ]
+          },
+          "started_on": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "horizon_end": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "horizon_months": {
+            "type": "number",
+            "nullable": true
+          },
+          "start_value_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "value_kzt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Текущая или конечная стоимость"
+          },
+          "return_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "progress_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "completed_on": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "started_on",
+          "horizon_end",
+          "horizon_months",
+          "start_value_kzt",
+          "value_kzt",
+          "return_pct",
+          "progress_pct",
+          "completed_on",
+          "is_test"
+        ]
+      },
+      "StartObservationRequest": {
+        "type": "object",
+        "properties": {
+          "horizon_months": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 120
+          }
+        }
+      },
+      "WeightChangeResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "current_weight": {
+            "type": "number",
+            "description": "Было, 0–1"
+          },
+          "proposed_weight": {
+            "type": "number",
+            "description": "Предложено, 0–1"
+          },
+          "change": {
+            "type": "number",
+            "description": "Изменение доли, 0–1"
+          },
+          "change_kzt": {
+            "type": "string",
+            "description": "Сумма перестановки, ₸"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "current_weight",
+          "proposed_weight",
+          "change",
+          "change_kzt"
+        ]
+      },
+      "OptimizationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "base_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "objective": {
+            "type": "string",
+            "enum": [
+              "MIN_RISK",
+              "BALANCED",
+              "MAX_RETURN"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "INFEASIBLE",
+              "INSUFFICIENT_DATA",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "max_loss_pct": {
+            "type": "number"
+          },
+          "max_weight_pct": {
+            "type": "number"
+          },
+          "base_value_kzt": {
+            "type": "string",
+            "example": "512340.55"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeightChangeResponse"
+            }
+          },
+          "metrics_before": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "metrics_after": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "turnover_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Оборот, %"
+          },
+          "turnover_kzt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Объём перестановки, ₸"
+          },
+          "model_version": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "saved_version_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "is_current": {
+            "type": "boolean",
+            "description": "Портфель не менялся с запуска: сохранить можно"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "portfolio_id",
+          "base_version_id",
+          "objective",
+          "status",
+          "reason_code",
+          "as_of",
+          "max_loss_pct",
+          "max_weight_pct",
+          "base_value_kzt",
+          "changes",
+          "metrics_before",
+          "metrics_after",
+          "turnover_pct",
+          "turnover_kzt",
+          "model_version",
+          "is_test",
+          "saved_version_id",
+          "is_current",
+          "created_at",
+          "finished_at"
+        ]
+      },
+      "CreateOptimizationRequest": {
+        "type": "object",
+        "properties": {
+          "objective": {
+            "type": "string",
+            "enum": [
+              "MIN_RISK",
+              "BALANCED",
+              "MAX_RETURN"
+            ]
+          },
+          "max_weight_pct": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 100,
+            "default": 40
+          }
+        },
+        "required": [
+          "objective"
+        ]
+      },
+      "DataFreshnessResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "STALE",
+              "FAILED",
+              "NEVER_SYNCED",
+              "NOT_CONFIGURED"
+            ]
+          },
+          "data_as_of": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "is_test": {
+            "type": "boolean",
+            "description": "Часть данных — тестовые"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "data_as_of",
+          "is_test",
+          "sources"
+        ]
+      },
+      "HomeResponse": {
+        "type": "object",
+        "properties": {
+          "has_profile": {
+            "type": "boolean",
+            "description": "Параметры заполнены"
+          },
+          "portfolio": {
+            "nullable": true,
+            "description": "Последний активный портфель",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioSummaryResponse"
+              }
+            ]
+          },
+          "portfolios_count": {
+            "type": "number"
+          },
+          "latest_run": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunSummaryResponse"
+              }
+            ]
+          },
+          "unread_alerts": {
+            "type": "number"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataFreshnessResponse"
+          }
+        },
+        "required": [
+          "has_profile",
+          "portfolio",
+          "portfolios_count",
+          "latest_run",
+          "unread_alerts",
+          "data"
+        ]
+      },
+      "BriefMoverResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "change_kzt": {
+            "type": "string",
+            "description": "Вклад в изменение портфеля, ₸"
+          },
+          "change_pct": {
+            "type": "number",
+            "description": "Изменение стоимости позиции, %"
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "change_kzt",
+          "change_pct"
+        ]
+      },
+      "BriefRiskResponse": {
+        "type": "object",
+        "properties": {
+          "limit_status": {
+            "type": "string",
+            "enum": [
+              "WITHIN",
+              "NEAR",
+              "ABOVE",
+              "UNKNOWN"
+            ]
+          },
+          "max_drawdown_1y_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_loss_pct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "limit_status",
+          "max_drawdown_1y_pct",
+          "max_loss_pct"
+        ]
+      },
+      "DailyBriefResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Сводку можно показать"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "NO_PORTFOLIO",
+              "NOT_ENOUGH_DATA"
+            ]
+          },
+          "brief_key": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ключ показа: сводка одна на портфель и дату"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "portfolio_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "nullable": true,
+            "format": "date"
+          },
+          "value_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "change_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "change_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "price_effect_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "fx_effect_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "movers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BriefMoverResponse"
+            }
+          },
+          "risk": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BriefRiskResponse"
+              }
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataFreshnessResponse"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "brief_key",
+          "portfolio_id",
+          "portfolio_name",
+          "from",
+          "to",
+          "value_kzt",
+          "change_kzt",
+          "change_pct",
+          "price_effect_kzt",
+          "fx_effect_kzt",
+          "movers",
+          "risk",
+          "data"
+        ]
+      },
+      "ReportFactResponse": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "ReportBlockResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "facts",
+              "table",
+              "list"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "paragraph"
+          },
+          "items": {
+            "description": "facts — пары, list — строки",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReportFactResponse"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "columns": {
+            "description": "table",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "description": "table",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "ReportSectionResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SUMMARY",
+              "ALLOCATION",
+              "RISK",
+              "EXPLANATION",
+              "ALTERNATIVES",
+              "METHODOLOGY"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportBlockResponse"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "blocks"
+        ]
+      },
+      "ReportDocumentResponse": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "model_version": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_test": {
+            "type": "boolean"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSectionResponse"
+            }
+          },
+          "disclaimer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "run_id",
+          "as_of",
+          "model_version",
+          "is_test",
+          "sections",
+          "disclaimer"
+        ]
+      },
+      "ReportRequest": {
+        "type": "object",
+        "properties": {
+          "analysis_run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SUMMARY",
+                "ALLOCATION",
+                "RISK",
+                "EXPLANATION",
+                "ALTERNATIVES",
+                "METHODOLOGY"
+              ]
+            }
+          }
+        },
+        "required": [
+          "analysis_run_id",
+          "sections"
+        ]
+      },
+      "ReportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "analysis_run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SUMMARY",
+                "ALLOCATION",
+                "RISK",
+                "EXPLANATION",
+                "ALTERNATIVES",
+                "METHODOLOGY"
+              ]
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "document": {
+            "$ref": "#/components/schemas/ReportDocumentResponse"
+          }
+        },
+        "required": [
+          "id",
+          "analysis_run_id",
+          "sections",
+          "created_at",
+          "document"
+        ]
+      },
+      "ImportRowResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line": {
+            "type": "number"
+          },
+          "raw_ticker": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "nullable": true
+          },
+          "issue": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN_TICKER",
+              "INVALID_QUANTITY",
+              "DUPLICATE_TICKER"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "raw_ticker",
+          "ticker",
+          "quantity",
+          "issue"
+        ]
+      },
+      "ImportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REVIEW",
+              "CONFIRMED"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowResponse"
+            }
+          },
+          "valid_count": {
+            "type": "number"
+          },
+          "issues_count": {
+            "type": "number"
+          },
+          "portfolio_id": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "file_name",
+          "status",
+          "rows",
+          "valid_count",
+          "issues_count",
+          "portfolio_id",
+          "created_at"
+        ]
+      },
+      "CreateImportRequest": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "example": "positions.csv"
+          },
+          "content": {
+            "type": "string",
+            "example": "ticker,quantity\nAAPL,3\nSPY,1.5"
+          }
+        },
+        "required": [
+          "file_name",
+          "content"
+        ]
+      },
+      "UpdateImportRowRequest": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "example": "AAPL"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "3.5",
+            "description": "Количество строкой"
+          }
+        }
+      },
+      "ConfirmImportRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "AdminRunStatsResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "count"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "INFEASIBLE",
+              "INSUFFICIENT_DATA",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        }
+      },
+      "AdminOverviewResponse": {
+        "type": "object",
+        "required": [
+          "users_count",
+          "investors_count",
+          "active_portfolios_count",
+          "runs_count",
+          "runs_by_status",
+          "model_version",
+          "data"
+        ],
+        "properties": {
+          "users_count": {
+            "type": "number"
+          },
+          "investors_count": {
+            "type": "number"
+          },
+          "active_portfolios_count": {
+            "type": "number"
+          },
+          "runs_count": {
+            "type": "number"
+          },
+          "runs_by_status": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRunStatsResponse"
+            }
+          },
+          "model_version": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DataFreshnessResponse"
+          }
+        }
+      },
+      "AdminUserResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "role",
+          "created_at",
+          "has_profile",
+          "runs_count",
+          "portfolios_count",
+          "last_run_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "INVESTOR",
+              "ADMIN"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "has_profile": {
+            "type": "boolean"
+          },
+          "runs_count": {
+            "type": "number"
+          },
+          "portfolios_count": {
+            "type": "number"
+          },
+          "last_run_at": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "JWT": []
+    }
+  ]
+}
