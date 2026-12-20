@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { handleMockRequest } from './mock/mock-api'
 
 export class ApiError extends Error {
   constructor(message: string, readonly status?: number, readonly requestId?: string) { super(message); this.name = 'ApiError' }
@@ -7,32 +8,37 @@ export class ApiError extends Error {
 export const API_TIMEOUT_MS = 15_000
 export const SESSION_UNAUTHORIZED_EVENT = 'investment-dss:session-unauthorized'
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api'
+// Demo mode: every request is answered in the browser by shared/api/mock. No network calls.
+const MOCK_LATENCY_MS = 250
+
+function headerRecord(headers: HeadersInit | undefined) {
+  const record: Record<string, string> = {}
+  new Headers(headers).forEach((value, key) => { record[key] = value })
+  return record
+}
+
+function parseBody(body: BodyInit | null | undefined) {
+  if (typeof body !== 'string') return {}
+  try { return JSON.parse(body) as Record<string, unknown> } catch { return {} }
+}
 
 export async function request<T>(path: string, schema: z.ZodType<T>, options: RequestInit = {}): Promise<T> {
   const timeout = AbortSignal.timeout(API_TIMEOUT_MS)
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
   function throwIfAborted() {
     if (options.signal?.aborted) options.signal.throwIfAborted()
     if (timeout.aborted) throw new ApiError('Сервис не ответил вовремя. Повторите попытку.')
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${baseUrl}${path}`, { ...options, signal, credentials: 'include', headers: { Accept: 'application/json', ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...options.headers } })
-  } catch {
-    throwIfAborted()
-    throw new ApiError('Не удалось подключиться к сервису. Проверьте соединение и повторите.')
-  }
+  await new Promise<void>(resolve => setTimeout(resolve, MOCK_LATENCY_MS))
+  throwIfAborted()
+  const url = new URL(path, 'http://mock.local')
+  const response = handleMockRequest({ method: (options.method ?? 'GET').toUpperCase(), path: url.pathname, query: url.searchParams, body: parseBody(options.body), headers: headerRecord(options.headers) })
+  const ok = response.status >= 200 && response.status < 300
   if (response.status === 401 && path !== '/session' && !path.startsWith('/auth/') && !path.startsWith('/service/')) {
     window.dispatchEvent(new Event(SESSION_UNAUTHORIZED_EVENT))
   }
-  const body: unknown = response.status === 204 ? null : await response.json().catch(() => {
-    throwIfAborted()
-    if (!response.ok) return null
-    throw new ApiError('Сервис вернул некорректный ответ.', response.status)
-  })
-  if (!response.ok) {
+  const body = structuredClone(response.body)
+  if (!ok) {
     const parsed = z.object({ requestId: z.string().max(200).optional() }).safeParse(body)
     const messages: Partial<Record<number, string>> = {
       400: 'Сервис не принял запрос. Проверьте параметры.',
@@ -51,13 +57,12 @@ export async function request<T>(path: string, schema: z.ZodType<T>, options: Re
   return parsed.data
 }
 
+// Demo files are blob: URLs created in this page; images are served from /public.
 export function resolveApiFileUrl(value: string | null | undefined) {
   if (!value) return undefined
   try {
-    const api = new URL(baseUrl, window.location.origin)
-    const url = new URL(value, `${api.href.replace(/\/$/, '')}/`)
-    const allowedOrigin = url.origin === api.origin || url.origin === window.location.origin
-    return allowedOrigin && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : undefined
+    const url = new URL(value, window.location.origin)
+    return ['blob:', 'http:', 'https:'].includes(url.protocol) && url.origin === window.location.origin ? url.href : undefined
   } catch {
     return undefined
   }
@@ -66,10 +71,8 @@ export function resolveApiFileUrl(value: string | null | undefined) {
 export function resolveApiImageUrl(value: string | null | undefined) {
   if (!value?.trim()) return undefined
   try {
-    const api = new URL(baseUrl, window.location.origin)
-    const url = new URL(value, `${api.href.replace(/\/$/, '')}/`)
-    const localHttp = url.protocol === 'http:' && [api.origin, window.location.origin].includes(url.origin)
-    if (url.username || url.password || (url.protocol !== 'https:' && !localHttp)) return undefined
+    const url = new URL(value, window.location.origin)
+    if (url.username || url.password || (url.protocol !== 'https:' && url.origin !== window.location.origin)) return undefined
     return url.href
   } catch {
     return undefined

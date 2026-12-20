@@ -16,7 +16,7 @@ apps/web/
     dev/        каталог компонентов (/dev/components), только в dev-сборке
   openapi/      openapi.json — копия спецификации бэкенда
   e2e/          Playwright: fixtures/ — общий каркас, <модуль>/ — сценарии
-  scripts/      mock-server.mjs — тестовый API
+  src/shared/api/mock/  демо-данные в браузере вместо backend
 ```
 
 ### Слои
@@ -119,7 +119,7 @@ modules/<name>/
 
 `shared/api/http.ts` — единственный HTTP-клиент. Голый `fetch` в модулях не пишется.
 
-- Базовый адрес — `VITE_API_BASE_URL`, по умолчанию `/api`.
+- Сейчас работает демо-режим: `request()` не ходит в сеть и вызывает `shared/api/mock/mock-api.ts`. Пункты ниже описывают целевое поведение при подключении backend.
 - Access-токен — в заголовке `Authorization: Bearer`, хранится только в памяти. Refresh-токен — в httpOnly-cookie, поэтому запрос идёт с `credentials: 'include'`.
 - На 401 клиент делает один общий `POST /auth/refresh` и повторяет запрос один раз. Если refresh вернул 401, сессия очищается и пользователь уходит на вход. Прочий сбой refresh — ошибка «Нет связи», сессия остаётся.
 - Таймаут запроса — 15 секунд. Offline — явная ошибка с кнопкой повтора, без автоматического продолжения.
@@ -135,7 +135,7 @@ modules/<name>/
 - Формы данных сервера руками не пишутся. Неточная схема исправляется в DTO бэкенда.
 - В модуле `types/contract.ts` реэкспортирует нужное под понятными именами. `types/model.ts` содержит только фронтовые модели. Перевод контракта в модель — мапперы в `lib/`.
 - Бэкенд изменился — `pnpm sync:contract` и коммит `openapi/openapi.json`.
-- Ручки не придумываются. Если нужной ручки нет — мок в `scripts/mock-server.mjs` с `TODO:` и названием недостающей ручки, коммит `style:`.
+- Ручки не придумываются. Если нужной ручки нет — мок в `shared/api/mock/mock-api.ts` с `TODO:` и названием недостающей ручки, коммит `style:`.
 
 ### TanStack Query
 
@@ -210,7 +210,7 @@ modules/<name>/
 | E2E | Playwright, мобильный Chromium | Сквозные сценарии из user flow на тестовом API | `e2e/<модуль>/` |
 
 - В компонентных тестах HTTP подменяется на уровне `shared/api/http`, а не моками хуков.
-- E2E запускают свой экземпляр тестового API (`scripts/mock-server.mjs`).
+- E2E работают на демо-данных в браузере (`shared/api/mock`).
 - Доступность проверяется `@axe-core/playwright` в e2e.
 
 ## 8. Правила
@@ -246,7 +246,6 @@ modules/<name>/
 
 ```sh
 pnpm dev                 # dev-сервер Vite
-pnpm dev:mock            # приложение + тестовый API
 pnpm build               # typecheck + сборка в dist/
 pnpm typecheck           # tsc --noEmit
 pnpm lint                # eslint, включая границы слоёв

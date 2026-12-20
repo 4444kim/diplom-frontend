@@ -7,7 +7,7 @@ import { sessionChangeKey } from '../features/auth/auth.api'
 import { SESSION_UNAUTHORIZED_EVENT } from '../shared/api/http'
 import '../shared/theme/base.css'
 
-if (import.meta.env.VITE_MOCK_DATA === 'true') document.documentElement.dataset.mockData = 'true'
+document.documentElement.dataset.mockData = 'true'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Application root is missing')
