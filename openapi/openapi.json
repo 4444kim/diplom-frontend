@@ -5031,6 +5031,15 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "diagnosis": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunDiagnosisResponse"
+              }
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Только для INFEASIBLE и INSUFFICIENT_DATA"
           }
         },
         "required": [
@@ -5049,7 +5058,8 @@
           "portfolio_id",
           "created_at",
           "started_at",
-          "finished_at"
+          "finished_at",
+          "diagnosis"
         ]
       },
       "CreateRunRequest": {
@@ -8047,6 +8057,94 @@
           "is_test"
         ],
         "description": "Предложено фронтендом, в backend пока нет. Оценка существующего портфеля до сохранения (Flow 5.3–5.4)"
+      },
+      "RunOptionResponse": {
+        "type": "object",
+        "description": "Предложено фронтендом, в backend пока нет. Что можно изменить, чтобы получить результат. Система сама ничего не меняет.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "RAISE_LIMIT",
+              "LONGER_HORIZON",
+              "LOWER_TARGET",
+              "DROP_TICKERS",
+              "KEEP_DEPOSIT"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "field_path": {
+            "type": "string",
+            "nullable": true,
+            "description": "Поле параметров, которое придётся изменить"
+          },
+          "suggested_value": {
+            "type": "number",
+            "nullable": true
+          },
+          "raises_risk": {
+            "type": "boolean",
+            "description": "Вариант означает больший риск: нужен осознанный выбор пользователя"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "text",
+          "field_path",
+          "suggested_value",
+          "raises_risk"
+        ]
+      },
+      "RunDiagnosisResponse": {
+        "type": "object",
+        "description": "Предложено фронтендом, в backend пока нет. Разбор отказа: на сколько не хватило и какие есть варианты",
+        "properties": {
+          "max_loss_pct": {
+            "type": "number"
+          },
+          "min_achievable_loss_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Оценочная потеря самого осторожного допустимого набора"
+          },
+          "target_annual_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "max_achievable_annual_pct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Наибольшая ожидаемая доходность в рамках лимита, % годовых"
+          },
+          "deposit_return_pct": {
+            "type": "number",
+            "description": "Доход депозита за тот же срок, %"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunOptionResponse"
+            }
+          }
+        },
+        "required": [
+          "max_loss_pct",
+          "min_achievable_loss_pct",
+          "target_annual_pct",
+          "max_achievable_annual_pct",
+          "deposit_return_pct",
+          "horizon_months",
+          "options"
+        ]
       }
     }
   },

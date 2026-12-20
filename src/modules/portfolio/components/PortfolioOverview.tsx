@@ -104,7 +104,9 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 									params={{ portfolioId }}
 								>
 									<SlidersHorizontal />
-									Изменить состав
+									<span className="sr-only sm:not-sr-only">
+										Изменить состав
+									</span>
 								</Link>
 							</Button>
 							<DropdownMenu>

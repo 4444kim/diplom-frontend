@@ -1,4 +1,6 @@
 import type {
+	RunDiagnosisResponse,
+	RunOptionResponse,
 	AlternativeResponse,
 	ExplanationResponse,
 	RunResponse,
@@ -13,7 +15,7 @@ import {
 } from '../data/instruments'
 import { hasEnoughHistory, priceOn } from '../data/market'
 import { kzt, round, usd } from '../lib/money'
-import { depositExpectation } from './deposit'
+import { depositExpectation, depositReturnPct } from './deposit'
 import { metrics, normalize, riskContributions, type Holding } from './metrics'
 
 export interface AnalysisInput {
@@ -35,6 +37,7 @@ export interface AnalysisOutcome {
 	reasonCode: string | null
 	missingTickers: string[]
 	result: RunResultResponse | null
+	diagnosis: RunDiagnosisResponse | null
 }
 
 const MAX_TARGET_PCT = 25
@@ -212,6 +215,25 @@ function alternatives(
 		})
 }
 
+function diagnose(
+	input: AnalysisInput,
+	found: {
+		minLoss: number | null
+		maxReturn: number | null
+		options: RunOptionResponse[]
+	},
+): RunDiagnosisResponse {
+	return {
+		max_loss_pct: input.maxLossPct,
+		min_achievable_loss_pct: found.minLoss,
+		target_annual_pct: input.targetAnnualPct,
+		max_achievable_annual_pct: found.maxReturn,
+		deposit_return_pct: depositReturnPct(input.horizonMonths),
+		horizon_months: input.horizonMonths,
+		options: found.options,
+	}
+}
+
 export function analyse(input: AnalysisInput): AnalysisOutcome {
 	const requested = input.includeTickers.map((ticker) => ticker.toUpperCase())
 	const missing = requested.filter((ticker) => {
@@ -224,6 +246,20 @@ export function analyse(input: AnalysisInput): AnalysisOutcome {
 			reasonCode: 'INSUFFICIENT_HISTORY',
 			missingTickers: missing,
 			result: null,
+			diagnosis: diagnose(input, {
+				minLoss: null,
+				maxReturn: null,
+				options: [
+					{
+						kind: 'DROP_TICKERS',
+						title: `Убрать ${missing.join(', ')} из анализа`,
+						text: 'Остальные активы оцениваются как обычно. Эти тикеры можно будет добавить, когда накопится год истории цен.',
+						field_path: 'include_tickers',
+						suggested_value: null,
+						raises_risk: false,
+					},
+				],
+			}),
 		}
 	if (input.targetAnnualPct !== null && input.targetAnnualPct > MAX_TARGET_PCT)
 		return {
@@ -231,6 +267,20 @@ export function analyse(input: AnalysisInput): AnalysisOutcome {
 			reasonCode: 'TARGET_UNREACHABLE',
 			missingTickers: [],
 			result: null,
+			diagnosis: diagnose(input, {
+				minLoss: null,
+				maxReturn: MAX_TARGET_PCT,
+				options: [
+					{
+						kind: 'LOWER_TARGET',
+						title: `Снизить ориентир до ${MAX_TARGET_PCT} % годовых или убрать его`,
+						text: 'Выше этого модель не находит распределений без нарушения вашего лимита потерь. Лимит при этом не меняется.',
+						field_path: 'target_annual_pct',
+						suggested_value: MAX_TARGET_PCT,
+						raises_risk: false,
+					},
+				],
+			}),
 		}
 
 	const pool = universe(input.instrumentTypes)
@@ -250,19 +300,53 @@ export function analyse(input: AnalysisInput): AnalysisOutcome {
 		holdings = buildHoldings(pool, equityShare, included)
 		snapshot = metrics(holdings, input.horizonMonths)
 	}
-	if (snapshot.cvar_95_pct > input.maxLossPct)
+	if (snapshot.cvar_95_pct > input.maxLossPct) {
+		const minLoss = round(snapshot.cvar_95_pct, 1)
+		const needed = Math.ceil(minLoss)
+		const longer = Math.min(Math.max(input.horizonMonths * 2, 12), 120)
+		const longerLoss = metrics(holdings, longer).cvar_95_pct
+		const options: RunOptionResponse[] = [
+			{
+				kind: 'RAISE_LIMIT',
+				title: `Допустить потерю до ${needed} %`,
+				text: `Самый осторожный набор может временно потерять ${minLoss.toLocaleString('ru-RU')} % при вашем лимите ${input.maxLossPct} %. Это больший риск: решите, готовы ли вы к нему.`,
+				field_path: 'max_loss_pct',
+				suggested_value: needed,
+				raises_risk: true,
+			},
+		]
+		if (longer > input.horizonMonths && longerLoss <= input.maxLossPct)
+			options.push({
+				kind: 'LONGER_HORIZON',
+				title: `Увеличить срок до ${longer} мес.`,
+				text: 'На длинном сроке временные просадки успевают восстановиться, и тот же набор укладывается в ваш лимит.',
+				field_path: 'horizon_months',
+				suggested_value: longer,
+				raises_risk: false,
+			})
+		options.push({
+			kind: 'KEEP_DEPOSIT',
+			title: 'Оставить деньги на депозите',
+			text: 'При таком лимите потерь депозит — честная альтернатива: доход фиксирован и не зависит от рынка.',
+			field_path: null,
+			suggested_value: null,
+			raises_risk: false,
+		})
 		return {
 			status: 'INFEASIBLE',
 			reasonCode: 'RISK_LIMIT_TOO_LOW',
 			missingTickers: [],
 			result: null,
+			diagnosis: diagnose(input, { minLoss, maxReturn: null, options }),
 		}
+	}
 
 	const contributions = riskContributions(holdings)
 	return {
 		status: 'READY',
 		reasonCode: null,
 		missingTickers: [],
+		diagnosis: null,
 		result: {
 			allocation: holdings.map((holding, index) => ({
 				ticker: holding.instrument.ticker,

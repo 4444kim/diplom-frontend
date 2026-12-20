@@ -98,6 +98,7 @@ export function buildRun(input: RunInput): RunRecord {
 		},
 		result: outcome.result,
 		missing_tickers: outcome.missingTickers,
+		diagnosis: outcome.diagnosis,
 		model_version: MODEL_VERSION,
 		data_version: input.asOf,
 		is_test: true,

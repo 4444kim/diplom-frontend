@@ -16,12 +16,17 @@ import { Button } from '@/shared/components/ui/button'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { versionSourceLabels } from '../lib/labels'
 import { useVersion, useVersions } from '../queries/queries'
+import { VersionCompare } from './VersionCompare'
 
 function VersionSheet({
+	portfolioId,
 	versionId,
+	isCurrent,
 	onClose,
 }: {
+	portfolioId: string
 	versionId: string | null
+	isCurrent: boolean
 	onClose: () => void
 }) {
 	const version = useVersion(versionId)
@@ -37,18 +42,33 @@ function VersionSheet({
 					: undefined
 			}
 			footer={
-				data?.analysis_run_id && (
-					<Button
-						asChild
-						variant="outline"
-					>
-						<Link
-							to="/analysis/$runId"
-							params={{ runId: data.analysis_run_id }}
-						>
-							Открыть исходный анализ
-						</Link>
-					</Button>
+				data && (
+					<>
+						{data.analysis_run_id && (
+							<Button
+								asChild
+								variant="outline"
+							>
+								<Link
+									to="/analysis/$runId"
+									params={{ runId: data.analysis_run_id }}
+								>
+									Открыть исходный анализ
+								</Link>
+							</Button>
+						)}
+						{!isCurrent && (
+							<Button asChild>
+								<Link
+									to="/portfolios/$portfolioId/edit"
+									params={{ portfolioId }}
+									search={{ from: data.id }}
+								>
+									Восстановить этот состав
+								</Link>
+							</Button>
+						)}
+					</>
 				)
 			}
 		>
@@ -58,9 +78,26 @@ function VersionSheet({
 				<ErrorState error={version.error} />
 			) : (
 				<div className="flex flex-col gap-4">
+					{!isCurrent && (
+						<p className="text-sm text-muted-foreground">
+							Восстановление не отменяет историю: состав откроется в редакторе,
+							вы увидите последствия и сохраните его новой версией.
+						</p>
+					)}
 					<DescriptionList
 						items={[
 							{ label: 'Капитал', value: formatKzt(version.data.capital_kzt) },
+							...(Number(version.data.cash_kzt) > 0
+								? [
+										{
+											label: 'Свободные средства',
+											value: formatKzt(version.data.cash_kzt),
+										},
+									]
+								: []),
+							...(version.data.reason
+								? [{ label: 'Причина изменения', value: version.data.reason }]
+								: []),
 							{
 								label: 'Курс USD/KZT',
 								value: formatNumber(version.data.usd_kzt),
@@ -96,6 +133,7 @@ export function VersionHistory({
 }) {
 	const versions = useVersions(portfolioId)
 	const [selected, setSelected] = useState<string | null>(null)
+	const [pair, setPair] = useState<[string, string] | null>(null)
 
 	if (versions.isPending) return <ListSkeleton rows={2} />
 	if (versions.isError)
@@ -106,8 +144,14 @@ export function VersionHistory({
 			/>
 		)
 
+	const list = versions.data
+	const current =
+		list.find((version) => version.version === currentVersion) ?? list[0]
+	const previous = list.find((version) => version.id !== current?.id)
+	const [leftId, rightId] = pair ?? [previous?.id ?? '', current?.id ?? '']
+
 	return (
-		<>
+		<div className="flex flex-col gap-4">
 			<ol className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
 				{versions.data.map((version) => (
 					<li key={version.id}>
@@ -125,6 +169,9 @@ export function VersionHistory({
 									{version.version === currentVersion && (
 										<Badge variant="info">Текущая</Badge>
 									)}
+									{version.within_limits === false && (
+										<Badge variant="warning">вне допустимой потери</Badge>
+									)}
 								</span>
 								<span className="text-sm text-muted-foreground">
 									{formatDate(version.priced_on)} · {version.positions_count}{' '}
@@ -139,10 +186,22 @@ export function VersionHistory({
 					</li>
 				))}
 			</ol>
+			{previous && current && (
+				<VersionCompare
+					portfolioId={portfolioId}
+					versions={list}
+					leftId={leftId}
+					rightId={rightId}
+					currentId={current.id}
+					onChange={(left, right) => setPair([left, right])}
+				/>
+			)}
 			<VersionSheet
+				portfolioId={portfolioId}
 				versionId={selected}
+				isCurrent={selected === current?.id}
 				onClose={() => setSelected(null)}
 			/>
-		</>
+		</div>
 	)
 }

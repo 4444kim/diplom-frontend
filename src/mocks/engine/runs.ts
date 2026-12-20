@@ -40,6 +40,7 @@ export function runView(
 		result: status === 'READY' ? run.result : null,
 		reason_code: finished ? run.reason_code : null,
 		missing_tickers: finished ? run.missing_tickers : [],
+		diagnosis: finished ? run.diagnosis : null,
 		started_at: status === 'QUEUED' ? null : run.started_at,
 		finished_at: finished ? run.finished_at : null,
 		portfolio_id:

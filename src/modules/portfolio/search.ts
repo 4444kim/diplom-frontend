@@ -24,4 +24,6 @@ export const scenarioSearchSchema = z.object({
 		.regex(/^[A-Z0-9.-]{1,12}$/)
 		.optional()
 		.catch(undefined),
+	/** Восстановить состав прежней версии (Flow 13.4). */
+	from: z.uuid().optional().catch(undefined),
 })

@@ -1,4 +1,8 @@
-import type { PortfolioResponse, ScenarioRequest } from '@/shared/api/contract'
+import type {
+	PortfolioResponse,
+	ScenarioRequest,
+	VersionResponse,
+} from '@/shared/api/contract'
 
 /**
  * Черновик изменения портфеля. Канонические данные — суммы позиций в тенге и
@@ -19,6 +23,8 @@ export interface ScenarioDraft {
 	baseCash: number
 	extraCapital: number
 	positions: DraftPosition[]
+	/** Версия, чей состав восстанавливается (Flow 13.4). */
+	restoredFrom?: string
 }
 
 /** Откуда берутся деньги на покупку. */
@@ -72,6 +78,41 @@ export function draftFromPortfolio(
 			baseAmount: Number(position.value_kzt),
 			amount: Number(position.value_kzt),
 		})),
+	}
+}
+
+/**
+ * Состав прежней версии по текущей стоимости: доли старой версии умножаются на
+ * сегодняшнюю стоимость портфеля, остаток становится свободными средствами.
+ */
+export function draftFromVersion(
+	portfolio: PortfolioResponse,
+	version: VersionResponse,
+): ScenarioDraft {
+	const base = draftFromPortfolio(portfolio)
+	const total = baseTotal(base)
+	const targets = new Map(
+		version.positions.map((item) => [item.ticker, item.weight]),
+	)
+	const current = base.positions.map((item) => ({
+		...item,
+		amount: (targets.get(item.ticker) ?? 0) * total,
+	}))
+	const added = version.positions
+		.filter(
+			(item) =>
+				!base.positions.some((position) => position.ticker === item.ticker),
+		)
+		.map((item) => ({
+			ticker: item.ticker,
+			name: item.name,
+			baseAmount: 0,
+			amount: item.weight * total,
+		}))
+	return {
+		...base,
+		positions: [...current, ...added],
+		restoredFrom: version.id,
 	}
 }
 

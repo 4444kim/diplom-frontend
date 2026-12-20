@@ -9,6 +9,7 @@ import { MetricsGrid } from '@/shared/components/elements/MetricsGrid'
 import { Section } from '@/shared/components/elements/Section'
 import { SubmitButton } from '@/shared/components/elements/SubmitButton'
 import { DataStamp } from '@/shared/finance/DataStamp'
+import { DepositExpectation } from '@/shared/finance/DepositExpectation'
 import { formatKzt, formatMonths, formatPercent } from '@/shared/finance/format'
 import { useIdempotencyKey } from '@/shared/hooks/useIdempotencyKey'
 import { Alert, AlertDescription } from '@/shared/components/ui/alert'
@@ -87,33 +88,60 @@ export function RunResult({ run }: { run: RunResponse }) {
 
 	return (
 		<div className="flex flex-col gap-8 pb-4">
-			<section className="flex flex-col gap-4 rounded-lg border border-positive/40 bg-card p-5 sm:p-6">
-				<div className="flex items-center gap-2 text-sm text-positive">
-					<ShieldCheck className="size-4" />
-					Найден портфель в рамках вашего лимита
+			<section className="grid gap-5 rounded-lg border border-positive/40 bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+				<div className="flex flex-col gap-4">
+					<div className="flex items-center gap-2 text-sm text-positive">
+						<ShieldCheck className="size-4" />
+						Найден портфель в рамках вашего лимита
+					</div>
+					<p className="tabular text-figure font-semibold">
+						{formatKzt(capital)}
+					</p>
+					<dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+						<div>
+							<dt className="text-muted-foreground">Ожидаемая доходность</dt>
+							<dd className="tabular font-medium text-estimate">
+								{result.metrics.expected_return_pct
+									? `≈ ${formatPercent(result.metrics.expected_return_pct.mid, { signed: true })}`
+									: '—'}
+								<span className="block text-xs font-normal text-muted-foreground">
+									за {formatMonths(run.params.horizon_months)}, оценка
+								</span>
+							</dd>
+						</div>
+						<div>
+							<dt className="text-muted-foreground">Оценочный риск</dt>
+							<dd className="tabular font-medium">
+								{formatPercent(result.metrics.cvar_95_pct)}
+								<span className="block text-xs font-normal text-muted-foreground">
+									лимит{' '}
+									{formatPercent(run.params.max_loss_pct, {
+										fractionDigits: 0,
+									})}
+									, до {formatKzt(lossKzt)}
+								</span>
+							</dd>
+						</div>
+						<div>
+							<dt className="text-muted-foreground">Срок</dt>
+							<dd className="font-medium">
+								{formatMonths(run.params.horizon_months)}
+							</dd>
+						</div>
+						<div>
+							<dt className="text-muted-foreground">Инструментов</dt>
+							<dd className="font-medium">{allocation.length}</dd>
+						</div>
+					</dl>
 				</div>
-				<p className="tabular text-figure font-semibold">
-					{formatKzt(capital)}
-				</p>
-				<dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-					<div>
-						<dt className="text-muted-foreground">Срок</dt>
-						<dd className="font-medium">
-							{formatMonths(run.params.horizon_months)}
-						</dd>
+				{result.deposit ? (
+					<div className="flex flex-col gap-3 border-t pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+						<h2 className="text-sm font-medium">
+							Против депозита за тот же срок
+						</h2>
+						<DepositExpectation expectation={result.deposit} />
 					</div>
-					<div>
-						<dt className="text-muted-foreground">Лимит потерь</dt>
-						<dd className="tabular font-medium">
-							{formatPercent(run.params.max_loss_pct, { fractionDigits: 0 })} ·{' '}
-							{formatKzt(lossKzt)}
-						</dd>
-					</div>
-					<div>
-						<dt className="text-muted-foreground">Инструментов</dt>
-						<dd className="font-medium">{allocation.length}</dd>
-					</div>
-				</dl>
+				) : null}
 			</section>
 
 			{save.isError && (

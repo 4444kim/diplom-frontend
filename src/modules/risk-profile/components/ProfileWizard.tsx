@@ -16,6 +16,7 @@ import type {
 	AmountStepOutput,
 	AmountStepValues,
 } from '../validation/profile.schema'
+import type { ParameterSuggestion } from '../search'
 import { AmountStep } from './AmountStep'
 import { RiskStep } from './RiskStep'
 
@@ -32,8 +33,18 @@ const steps = [
 	},
 ]
 
+const suggestionLabels: Record<
+	ParameterSuggestion['field'],
+	(value: number) => string
+> = {
+	max_loss_pct: (value) => `допустимая потеря ${value} %`,
+	horizon_months: (value) => `срок ${value} мес.`,
+	target_annual_pct: (value) => `ориентир доходности ${value} % годовых`,
+}
+
 interface ProfileWizardProps {
 	profile?: ProfileResponse | null
+	suggestion?: ParameterSuggestion
 	submitLabel: string
 	pending: boolean
 	error: unknown
@@ -42,6 +53,7 @@ interface ProfileWizardProps {
 
 export function ProfileWizard({
 	profile,
+	suggestion,
 	submitLabel,
 	pending,
 	error,
@@ -53,6 +65,24 @@ export function ProfileWizard({
 		raw: AmountStepValues
 	} | null>(null)
 	const current = steps[step] ?? steps[0]
+	const amountStart = amountDefaults(profile)
+	const riskStart = riskDefaults(profile)
+	if (suggestion?.field === 'horizon_months')
+		amountStart.horizon_months = suggestion.value
+	if (suggestion?.field === 'max_loss_pct')
+		riskStart.max_loss_pct = suggestion.value
+	if (suggestion?.field === 'target_annual_pct')
+		riskStart.target_annual_pct = suggestion.value
+	const previous =
+		suggestion && profile
+			? suggestion.field === 'horizon_months'
+				? `${profile.horizon_months} мес.`
+				: suggestion.field === 'max_loss_pct'
+					? `${profile.max_loss_pct} %`
+					: profile.target_annual_pct === null
+						? 'не задан'
+						: `${profile.target_annual_pct} %`
+			: null
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -72,6 +102,17 @@ export function ProfileWizard({
 				</div>
 			</div>
 
+			{suggestion && (
+				<Alert variant="info">
+					<AlertDescription>
+						В форму подставлено:{' '}
+						{suggestionLabels[suggestion.field](suggestion.value)}
+						{previous && ` (было ${previous})`}. Это только предложение:
+						проверьте значения и сохраните, если согласны.
+					</AlertDescription>
+				</Alert>
+			)}
+
 			{Boolean(error) && (
 				<Alert variant="negative">
 					<AlertDescription>{errorMessage(error)}</AlertDescription>
@@ -80,7 +121,7 @@ export function ProfileWizard({
 
 			{step === 0 || !amount ? (
 				<AmountStep
-					defaultValues={amount?.raw ?? amountDefaults(profile)}
+					defaultValues={amount?.raw ?? amountStart}
 					onNext={(output, raw) => {
 						setAmount({ output, raw })
 						setStep(1)
@@ -88,7 +129,7 @@ export function ProfileWizard({
 				/>
 			) : (
 				<RiskStep
-					defaultValues={riskDefaults(profile)}
+					defaultValues={riskStart}
 					investableKzt={investable(amount.output) ?? 0}
 					goal={amount.output.goal}
 					submitLabel={submitLabel}

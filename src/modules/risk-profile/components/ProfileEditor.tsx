@@ -4,9 +4,14 @@ import { ErrorState } from '@/shared/components/elements/ErrorState'
 import { CardSkeleton } from '@/shared/components/elements/Skeletons'
 import { useCreateProfile } from '../queries/mutations'
 import { useCurrentProfile } from '../queries/queries'
+import type { ParameterSuggestion } from '../search'
 import { ProfileWizard } from './ProfileWizard'
 
-export function ProfileEditor() {
+export function ProfileEditor({
+	suggestion,
+}: {
+	suggestion?: ParameterSuggestion
+}) {
 	const navigate = useNavigate()
 	const profile = useCurrentProfile()
 	const create = useCreateProfile()
@@ -23,6 +28,7 @@ export function ProfileEditor() {
 	return (
 		<ProfileWizard
 			profile={profile.data}
+			suggestion={suggestion}
 			submitLabel="Сохранить параметры"
 			pending={create.isPending}
 			error={create.error}

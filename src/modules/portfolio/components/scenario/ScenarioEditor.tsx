@@ -3,7 +3,7 @@ import { Link, useBlocker, useNavigate } from '@tanstack/react-router'
 import { Plus, RotateCcw, SearchX, Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { errorMessage, isApiError } from '@/shared/api/errors'
-import type { PortfolioResponse } from '@/shared/api/contract'
+import type { PortfolioResponse, VersionResponse } from '@/shared/api/contract'
 import { ConfirmDialog } from '@/shared/components/elements/ConfirmDialog'
 import { EmptyState } from '@/shared/components/elements/EmptyState'
 import { OptionCards } from '@/shared/components/elements/OptionCards'
@@ -24,6 +24,7 @@ import {
 	addAsset,
 	cashOf,
 	draftFromPortfolio,
+	draftFromVersion,
 	isDirty,
 	removeAsset,
 	restoreAsset,
@@ -34,7 +35,11 @@ import {
 	type ScenarioDraft,
 } from '../../lib/scenario'
 import { useSaveScenario } from '../../queries/mutations'
-import { usePortfolio, useScenarioImpact } from '../../queries/queries'
+import {
+	usePortfolio,
+	useScenarioImpact,
+	useVersion,
+} from '../../queries/queries'
 import { AddAssetSheet, RemoveAssetSheet } from './AssetSheets'
 import { ImpactPanel } from './ImpactPanel'
 import { ScenarioTable } from './ScenarioTable'
@@ -44,12 +49,16 @@ type WeightFunding = 'cash' | 'rebalance'
 export function ScenarioEditor({
 	portfolioId,
 	addTicker,
+	fromVersionId,
 }: {
 	portfolioId: string
 	addTicker?: string
+	fromVersionId?: string
 }) {
 	const portfolio = usePortfolio(portfolioId)
-	if (portfolio.isPending) return <PageSkeleton />
+	const source = useVersion(fromVersionId ?? null)
+	if (portfolio.isPending || (fromVersionId && source.isPending))
+		return <PageSkeleton />
 	if (portfolio.isError)
 		return isApiError(portfolio.error) && portfolio.error.status === 404 ? (
 			<EmptyState
@@ -87,9 +96,14 @@ export function ScenarioEditor({
 		)
 	return (
 		<Editor
-			key={portfolio.data.version_id}
+			key={`${portfolio.data.version_id}-${fromVersionId ?? ''}`}
 			portfolio={portfolio.data}
 			addTicker={addTicker}
+			restoreFrom={
+				source.data && source.data.portfolio_id === portfolioId
+					? source.data
+					: undefined
+			}
 		/>
 	)
 }
@@ -97,7 +111,9 @@ export function ScenarioEditor({
 function Editor({
 	portfolio,
 	addTicker,
+	restoreFrom,
 }: {
+	restoreFrom?: VersionResponse
 	portfolio: PortfolioResponse
 	addTicker?: string
 }) {
@@ -108,9 +124,13 @@ function Editor({
 	)
 	// Черновик от другой версии устарел: портфель успели изменить.
 	const draft =
-		stored && stored.baseVersionId === portfolio.version_id
+		stored &&
+		stored.baseVersionId === portfolio.version_id &&
+		stored.restoredFrom === restoreFrom?.id
 			? stored
-			: draftFromPortfolio(portfolio)
+			: restoreFrom
+				? draftFromVersion(portfolio, restoreFrom)
+				: draftFromPortfolio(portfolio)
 	const update = (next: (current: ScenarioDraft) => ScenarioDraft) =>
 		setDraft(next(draft))
 
@@ -182,8 +202,16 @@ function Editor({
 		<div className="flex flex-col gap-6">
 			<PageHeader
 				backTo={backTo}
-				title="Изменение состава"
-				description={`${portfolio.name}, версия ${portfolio.version}. Портфель не изменится, пока вы не сохраните новую версию.`}
+				title={
+					restoreFrom
+						? `Восстановление состава версии ${restoreFrom.version}`
+						: 'Изменение состава'
+				}
+				description={
+					restoreFrom
+						? `${portfolio.name}. Доли версии ${restoreFrom.version} применены к текущей стоимости. История не меняется: сохранение создаст версию ${portfolio.version + 1}.`
+						: `${portfolio.name}, версия ${portfolio.version}. Портфель не изменится, пока вы не сохраните новую версию.`
+				}
 			/>
 
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
