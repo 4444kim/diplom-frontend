@@ -28,7 +28,7 @@ export function Segmented<T extends string>({
 				if (next) onChange(next as T)
 			}}
 			className={cn(
-				'w-full max-w-full overflow-x-auto rounded-md bg-muted p-1 sm:w-fit',
+				'w-full max-w-full overflow-x-auto rounded-md border bg-background p-0.5 sm:w-fit',
 				className,
 			)}
 		>
@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
 				<ToggleGroupItem
 					key={option.value}
 					value={option.value}
-					className="h-9 flex-1 rounded-sm px-3 text-sm text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-foreground sm:flex-none"
+					className="h-8 flex-1 rounded-sm px-3 text-sm text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground data-[state=on]:bg-muted data-[state=on]:font-medium data-[state=on]:text-foreground sm:flex-none"
 				>
 					{option.label}
 				</ToggleGroupItem>

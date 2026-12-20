@@ -29,11 +29,14 @@ export interface NavItem {
 export interface Navigation {
 	items: NavItem[]
 	withAlerts: boolean
+	/** Показывать полосу «виртуальный режим» на широком экране. */
+	virtualNotice: boolean
 	caption: string
 }
 
 export const investorNavigation: Navigation = {
 	withAlerts: true,
+	virtualNotice: true,
 	caption: 'виртуальный портфель',
 	items: [
 		{ to: '/', label: 'Главная', icon: House, exact: true },
@@ -46,6 +49,7 @@ export const investorNavigation: Navigation = {
 
 export const adminNavigation: Navigation = {
 	withAlerts: false,
+	virtualNotice: false,
 	caption: 'администрирование',
 	items: [
 		{ to: '/admin', label: 'Обзор', icon: LayoutDashboard, exact: true },

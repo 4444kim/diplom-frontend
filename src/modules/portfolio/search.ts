@@ -5,6 +5,7 @@ export const portfolioTabs = [
 	'positions',
 	'risk',
 	'diversification',
+	'result',
 	'history',
 ] as const
 

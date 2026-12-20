@@ -13,6 +13,7 @@ import {
 } from '../data/instruments'
 import { hasEnoughHistory, priceOn } from '../data/market'
 import { kzt, round, usd } from '../lib/money'
+import { depositExpectation } from './deposit'
 import { metrics, normalize, riskContributions, type Holding } from './metrics'
 
 export interface AnalysisInput {
@@ -281,6 +282,9 @@ export function analyse(input: AnalysisInput): AnalysisOutcome {
 			explanation: explanation(input, holdings, equityShare),
 			alternatives: alternatives(pool, equityShare, input, included),
 			usd_kzt: input.usdKzt.toFixed(4),
+			deposit: snapshot.expected_return_pct
+				? depositExpectation(snapshot.expected_return_pct, input.horizonMonths)
+				: null,
 		},
 	}
 }

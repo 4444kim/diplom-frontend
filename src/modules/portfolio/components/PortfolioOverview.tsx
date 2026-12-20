@@ -38,9 +38,9 @@ import { portfolioTabs, type PortfolioTab } from '../search'
 import { usePortfolio } from '../queries/queries'
 import { AttributionCard } from './AttributionCard'
 import { DiversificationPanel } from './DiversificationPanel'
-import { ObservationCard } from './ObservationCard'
 import { PositionsTable } from './PositionsTable'
 import { RenameDialog } from './RenameDialog'
+import { ResultPanel } from './ResultPanel'
 import { RiskPanel } from './RiskPanel'
 import { ValuationCard } from './ValuationCard'
 import { VersionHistory } from './VersionHistory'
@@ -50,6 +50,7 @@ const tabs: { value: PortfolioTab; label: string }[] = [
 	{ value: 'positions', label: 'Позиции' },
 	{ value: 'risk', label: 'Риск' },
 	{ value: 'diversification', label: 'Диверсификация' },
+	{ value: 'result', label: 'Результат' },
 	{ value: 'history', label: 'История' },
 ]
 
@@ -145,7 +146,7 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 			<section className="flex flex-col gap-1">
 				<Money
 					value={data.valuation.value_kzt}
-					className="text-display font-semibold"
+					className="text-figure font-semibold"
 				/>
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
 					<span>
@@ -173,14 +174,19 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 					void navigate({
 						search: { tab: next === 'overview' ? undefined : next },
 						replace: true,
+						resetScroll: false,
 					})
 				}}
 			>
-				<TabsList className="w-full justify-start overflow-x-auto sm:w-fit">
+				<TabsList
+					variant="line"
+					className="h-auto w-full justify-start gap-4 overflow-x-auto border-b pb-1"
+				>
 					{tabs.map((item) => (
 						<TabsTrigger
 							key={item.value}
 							value={item.value}
+							className="h-10 flex-none px-1"
 						>
 							{item.label}
 						</TabsTrigger>
@@ -191,13 +197,7 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 					className="mt-4 flex flex-col gap-6"
 				>
 					<ValuationCard portfolioId={portfolioId} />
-					<div className="grid gap-6 lg:grid-cols-2">
-						<AttributionCard portfolioId={portfolioId} />
-						<ObservationCard
-							portfolioId={portfolioId}
-							readOnly={archived}
-						/>
-					</div>
+					<AttributionCard portfolioId={portfolioId} />
 				</TabsContent>
 				<TabsContent
 					value="positions"
@@ -220,6 +220,15 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 					className="mt-4"
 				>
 					<DiversificationPanel portfolioId={portfolioId} />
+				</TabsContent>
+				<TabsContent
+					value="result"
+					className="mt-4"
+				>
+					<ResultPanel
+						portfolioId={portfolioId}
+						readOnly={archived}
+					/>
 				</TabsContent>
 				<TabsContent
 					value="history"

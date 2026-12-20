@@ -1,16 +1,15 @@
-import { Link, linkOptions } from '@tanstack/react-router'
-import { CalendarDays, ChartPie, Sparkles } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { CalendarDays, ChevronRight } from 'lucide-react'
 import { ErrorState } from '@/shared/components/elements/ErrorState'
-import { LinkList } from '@/shared/components/elements/LinkList'
 import { PageSkeleton } from '@/shared/components/elements/Skeletons'
 import { DataStamp } from '@/shared/finance/DataStamp'
 import { Badge } from '@/shared/components/ui/badge'
-import { Button } from '@/shared/components/ui/button'
-import { limitStatusMeta } from '@/modules/portfolio'
 import { isBriefSeen } from '../lib/briefSeen'
 import { useDailyBrief, useHome } from '../queries/queries'
-import { DecisionCard } from './DecisionCard'
-import { PortfolioHero } from './PortfolioHero'
+import { HomeSummary } from './HomeSummary'
+import { HomeWarnings } from './HomeWarnings'
+import { QuickActions } from './QuickActions'
+import { StartChoice } from './StartChoice'
 
 export function HomeDashboard() {
 	const home = useHome()
@@ -25,79 +24,71 @@ export function HomeDashboard() {
 			/>
 		)
 
-	const { portfolio, latest_run: latestRun, data } = home.data
-	const risk = brief.data?.risk
+	const data = home.data
+	const briefAvailable = Boolean(brief.data?.available)
 	const briefFresh = brief.data?.available && !isBriefSeen(brief.data.brief_key)
 
-	return (
-		<div className="flex flex-col gap-6">
-			{portfolio ? (
-				<PortfolioHero portfolio={portfolio} />
-			) : (
-				<section className="flex flex-col items-start gap-4 rounded-xl bg-primary p-5 text-primary-foreground sm:p-6">
-					<Sparkles className="size-6" />
-					<div className="flex flex-col gap-1">
-						<h2 className="text-title">Соберите первый виртуальный портфель</h2>
-						<p className="max-w-prose text-primary-foreground/80">
-							Модель подберёт акции и ETF США под вашу сумму, срок и допустимую
-							потерю — или честно скажет, что это невозможно.
-						</p>
-					</div>
-					<Button
-						asChild
-						variant="secondary"
-						size="lg"
-					>
-						<Link to="/analysis">Провести анализ</Link>
-					</Button>
-				</section>
-			)}
-
-			<div className="grid gap-6 lg:grid-cols-2">
-				{latestRun && <DecisionCard run={latestRun} />}
-				<LinkList
-					items={[
-						{
-							id: 'brief',
-							link: { to: '/brief' },
-							icon: CalendarDays,
-							label: 'Сводка за сегодня',
-							description: brief.data?.available
-								? 'Что изменилось с прошлого торгового дня'
-								: 'Появится, когда будет портфель',
-							trailing: briefFresh && <Badge variant="info">Новая</Badge>,
-						},
-						...(portfolio && risk
-							? [
-									{
-										id: 'risk',
-										link: linkOptions({
-											to: '/portfolios/$portfolioId',
-											params: { portfolioId: portfolio.id },
-											search: { tab: 'risk' },
-										}),
-										icon: ChartPie,
-										label: 'Риск портфеля',
-										description: limitStatusMeta[risk.limit_status].description,
-										trailing: (
-											<Badge
-												variant={limitStatusMeta[risk.limit_status].variant}
-											>
-												{limitStatusMeta[risk.limit_status].label}
-											</Badge>
-										),
-									},
-								]
-							: []),
-					]}
+	if (!data.portfolio)
+		return (
+			<div className="flex flex-col gap-6">
+				<StartChoice />
+				<DataStamp
+					asOf={data.data.data_as_of}
+					label="Рыночные данные на"
+					isTest={data.data.is_test}
 				/>
 			</div>
+		)
 
-			<DataStamp
-				asOf={data.data_as_of}
-				label="Рыночные данные на"
-				isTest={data.is_test}
-			/>
+	return (
+		<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+			<div className="flex min-w-0 flex-col gap-6">
+				<HomeSummary home={data} />
+				<HomeWarnings warnings={data.warnings} />
+			</div>
+			<aside className="flex flex-col gap-6">
+				<section
+					aria-labelledby="quick-actions-title"
+					className="flex flex-col gap-3"
+				>
+					<h2
+						id="quick-actions-title"
+						className="text-base font-semibold"
+					>
+						Действия
+					</h2>
+					<QuickActions home={data} />
+				</section>
+				{briefAvailable && (
+					<Link
+						to="/brief"
+						className="group flex items-center gap-3 rounded-lg border bg-card p-4 transition-colors hover:bg-muted/50"
+					>
+						<CalendarDays
+							aria-hidden
+							className="size-5 shrink-0 text-primary"
+						/>
+						<span className="flex min-w-0 flex-1 flex-col">
+							<span className="flex items-center gap-2 font-medium">
+								Сводка дня
+								{briefFresh && <Badge variant="info">Новая</Badge>}
+							</span>
+							<span className="text-sm text-muted-foreground">
+								Что изменилось с прошлого торгового дня
+							</span>
+						</span>
+						<ChevronRight
+							aria-hidden
+							className="size-4 text-subtle-foreground"
+						/>
+					</Link>
+				)}
+				<DataStamp
+					asOf={data.data.data_as_of}
+					label="Рыночные данные на"
+					isTest={data.data.is_test}
+				/>
+			</aside>
 		</div>
 	)
 }

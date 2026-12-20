@@ -52,7 +52,7 @@ export function RunOutcome({ runId }: { runId: string }) {
 				<CardDescription>
 					{evaluated
 						? `Сравнение на ${formatDate(data.evaluated_on)} по фактическим ценам. Один период не доказывает и не опровергает модель.`
-						: `Итог будет ${formatDate(data.horizon_end)}. Пока показываем промежуточную динамику.`}
+						: `Итог будет ${formatDate(data.horizon_end)} Пока показываем промежуточную динамику.`}
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-5">

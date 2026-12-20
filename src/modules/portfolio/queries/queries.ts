@@ -6,6 +6,7 @@ import type {
 } from '../lib/periods'
 import {
 	attributionQuery,
+	depositQuery,
 	importQuery,
 	observationQuery,
 	optimizationQuery,
@@ -35,6 +36,12 @@ export const useAttribution = (id: string, period: AttributionPeriod) =>
 	})
 
 export const usePortfolioRisk = (id: string) => useQuery(riskQuery(id))
+
+export const useDepositComparison = (id: string, period: ValuationPeriod) =>
+	useQuery({
+		...depositQuery(id, period),
+		placeholderData: keepPreviousData,
+	})
 
 export const useVersions = (id: string) => useQuery(versionsQuery(id))
 

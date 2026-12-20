@@ -11,6 +11,7 @@ interface SearchFieldProps {
 	onChange: (value: string) => void
 	placeholder: string
 	label: string
+	className?: string
 }
 
 export function SearchField({
@@ -18,9 +19,10 @@ export function SearchField({
 	onChange,
 	placeholder,
 	label,
+	className,
 }: SearchFieldProps) {
 	return (
-		<InputGroup>
+		<InputGroup className={className}>
 			<InputGroupAddon>
 				<Search />
 			</InputGroupAddon>

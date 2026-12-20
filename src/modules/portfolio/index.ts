@@ -7,4 +7,8 @@ export { PortfolioOverview } from './components/PortfolioOverview'
 export { PortfolioCard } from './components/elements/PortfolioCard'
 export { limitStatusMeta } from './lib/labels'
 export { useSavePortfolio } from './queries/mutations'
-export { usePortfolios } from './queries/queries'
+export {
+	usePortfolioRisk,
+	usePortfolios,
+	useValuations,
+} from './queries/queries'

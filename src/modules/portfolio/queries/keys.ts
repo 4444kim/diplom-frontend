@@ -19,6 +19,8 @@ export const portfolioKeys = {
 	attribution: (id: string, period: AttributionPeriod) =>
 		[...portfolioKeys.detail(id), 'attribution', period] as const,
 	risk: (id: string) => [...portfolioKeys.detail(id), 'risk'] as const,
+	deposit: (id: string, period: ValuationPeriod) =>
+		[...portfolioKeys.detail(id), 'deposit', period] as const,
 	versions: (id: string) => [...portfolioKeys.detail(id), 'versions'] as const,
 	version: (versionId: string) =>
 		[...portfolioKeys.all, 'version', versionId] as const,
@@ -51,6 +53,12 @@ export const attributionQuery = (id: string, period: AttributionPeriod) =>
 	queryOptions({
 		queryKey: portfolioKeys.attribution(id, period),
 		queryFn: ({ signal }) => portfolioApi.attribution(id, period, signal),
+	})
+
+export const depositQuery = (id: string, period: ValuationPeriod) =>
+	queryOptions({
+		queryKey: portfolioKeys.deposit(id, period),
+		queryFn: ({ signal }) => portfolioApi.depositComparison(id, period, signal),
 	})
 
 export const riskQuery = (id: string) =>

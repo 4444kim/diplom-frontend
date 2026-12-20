@@ -32,6 +32,9 @@ const sorters: Record<string, (item: InstrumentResponse) => number | string> = {
 	name: (item) => item.name,
 	price: (item) => Number(item.last_price_usd ?? 0),
 	change: (item) => item.change_1d_pct ?? 0,
+	change_1d: (item) => item.change_1d_pct ?? 0,
+	return_1y: (item) => item.return_1y_pct ?? -Infinity,
+	volatility: (item) => item.volatility_1y_pct ?? Infinity,
 }
 
 const watchlistOf = (context: Context) => (db.watchlist[context.user.id] ??= [])
@@ -68,6 +71,7 @@ export const marketRoutes = [
 				(item) =>
 					!query.get('exchange') || item.exchange === query.get('exchange'),
 			)
+			.filter((item) => !query.get('risk') || item.risk_level === query.get('risk'))
 			.filter((item) => query.get('watchlist') !== 'true' || item.in_watchlist)
 			.sort((left, right) => {
 				const a = sorter?.(left) ?? 0

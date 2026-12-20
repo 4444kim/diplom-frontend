@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { db } from '../db/store'
+import { depositComparison, depositExpectation } from '../engine/deposit'
 import { buildPortfolio, pushAlert } from '../engine/factory'
 import {
 	attribution,
@@ -127,6 +128,27 @@ export const portfolioRoutes = [
 			),
 		),
 	),
+	route('GET', '/portfolios/:portfolioId/deposit-comparison', (context) => {
+		const portfolio = ownedPortfolio(context)
+		const selected = period(context.query.get('period'), valuationPeriods, 'ALL')
+		const points = valuationSeries(portfolio, db.versions, selected).points
+		const horizon = portfolio.observation.horizon_months ?? 12
+		const model = risk(
+			portfolio,
+			db.versions,
+			currentProfile(context)?.max_loss_pct ?? null,
+		).model
+		return ok(
+			depositComparison({
+				portfolioId: portfolio.id,
+				period: selected,
+				points,
+				expectation: model?.expected_return_pct
+					? depositExpectation(model.expected_return_pct, horizon)
+					: null,
+			}),
+		)
+	}),
 	route('GET', '/portfolios/:portfolioId/attribution', (context) =>
 		ok(
 			attribution(

@@ -87,30 +87,30 @@ export function RunResult({ run }: { run: RunResponse }) {
 
 	return (
 		<div className="flex flex-col gap-8 pb-4">
-			<section className="flex flex-col gap-4 rounded-xl bg-primary p-5 text-primary-foreground sm:p-6">
-				<div className="flex items-center gap-2 text-sm text-primary-foreground/80">
+			<section className="flex flex-col gap-4 rounded-lg border border-positive/40 bg-card p-5 sm:p-6">
+				<div className="flex items-center gap-2 text-sm text-positive">
 					<ShieldCheck className="size-4" />
 					Найден портфель в рамках вашего лимита
 				</div>
-				<p className="tabular text-display font-semibold">
+				<p className="tabular text-figure font-semibold">
 					{formatKzt(capital)}
 				</p>
 				<dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
 					<div>
-						<dt className="text-primary-foreground/70">Срок</dt>
+						<dt className="text-muted-foreground">Срок</dt>
 						<dd className="font-medium">
 							{formatMonths(run.params.horizon_months)}
 						</dd>
 					</div>
 					<div>
-						<dt className="text-primary-foreground/70">Лимит потерь</dt>
+						<dt className="text-muted-foreground">Лимит потерь</dt>
 						<dd className="tabular font-medium">
 							{formatPercent(run.params.max_loss_pct, { fractionDigits: 0 })} ·{' '}
 							{formatKzt(lossKzt)}
 						</dd>
 					</div>
 					<div>
-						<dt className="text-primary-foreground/70">Инструментов</dt>
+						<dt className="text-muted-foreground">Инструментов</dt>
 						<dd className="font-medium">{allocation.length}</dd>
 					</div>
 				</dl>

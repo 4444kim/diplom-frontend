@@ -13,6 +13,8 @@ const badgeVariants = cva(
 				warning: 'bg-warning-soft text-warning',
 				negative: 'bg-negative-soft text-negative',
 				outline: 'border border-border text-muted-foreground',
+				estimate: 'bg-estimate-soft text-estimate',
+				deposit: 'bg-deposit-soft text-deposit',
 			},
 		},
 		defaultVariants: {

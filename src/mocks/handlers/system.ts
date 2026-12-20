@@ -4,6 +4,7 @@ import type {
 } from '@/shared/api/contract'
 import { z } from 'zod'
 import { db } from '../db/store'
+import { depositRate } from '../engine/deposit'
 import { defaultSettings, MODEL_VERSION } from '../engine/factory'
 import { addMonths, businessDaysAgo, timestamp, today } from '../lib/dates'
 import { noContent, notFound, ok, paginate } from '../lib/http'
@@ -57,6 +58,7 @@ const updateSettings = z.object({
 
 export const systemRoutes = [
 	route('GET', '/data-sources', () => ok(dataSources())),
+	route('GET', '/deposit-rate', () => ok(depositRate())),
 	route('GET', '/model-info', () =>
 		ok({
 			model_version: MODEL_VERSION,

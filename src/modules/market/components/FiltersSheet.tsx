@@ -5,8 +5,10 @@ import { Button } from '@/shared/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/shared/components/ui/field'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import {
+	riskLabels,
 	sortOptions,
 	type InstrumentFilters,
+	type RiskLevel,
 	type SortKey,
 } from '../lib/filters'
 import { useInstrumentFilters } from '../queries/queries'
@@ -17,7 +19,11 @@ interface FiltersSheetProps {
 	open: boolean
 	onOpenChange: (open: boolean) => void
 	filters: InstrumentFilters
-	onApply: (patch: { sector: string | null; sort: SortKey }) => void
+	onApply: (patch: {
+		sector: string | null
+		risk: RiskLevel | null
+		sort: SortKey
+	}) => void
 }
 
 export function FiltersSheet({
@@ -29,6 +35,14 @@ export function FiltersSheet({
 	const options = useInstrumentFilters()
 	const [sector, setSector] = useState(filters.sector ?? ALL)
 	const [sort, setSort] = useState<SortKey>(filters.sort)
+	const [risk, setRisk] = useState<RiskLevel | typeof ALL>(filters.risk ?? ALL)
+	const riskOptions: { value: RiskLevel | typeof ALL; label: string }[] = [
+		{ value: ALL, label: 'Любой' },
+		...(Object.keys(riskLabels) as RiskLevel[]).map((level) => ({
+			value: level,
+			label: riskLabels[level],
+		})),
+	]
 
 	const sectorOptions = [
 		{ value: ALL, label: 'Все' },
@@ -49,6 +63,7 @@ export function FiltersSheet({
 						variant="outline"
 						onClick={() => {
 							setSector(ALL)
+							setRisk(ALL)
 							setSort('ticker')
 						}}
 					>
@@ -56,7 +71,11 @@ export function FiltersSheet({
 					</Button>
 					<Button
 						onClick={() => {
-							onApply({ sector: sector === ALL ? null : sector, sort })
+							onApply({
+								sector: sector === ALL ? null : sector,
+								risk: risk === ALL ? null : risk,
+								sort,
+							})
 							onOpenChange(false)
 						}}
 					>
@@ -74,6 +93,19 @@ export function FiltersSheet({
 						options={sortOptions}
 						onChange={setSort}
 					/>
+				</Field>
+				<Field>
+					<FieldLabel>Уровень риска</FieldLabel>
+					<ChipGroup
+						label="Уровень риска"
+						value={risk}
+						options={riskOptions}
+						onChange={setRisk}
+					/>
+					<p className="text-xs text-muted-foreground">
+						По годовой волатильности: низкий — до 15 %, средний — до 30 %,
+						высокий — выше.
+					</p>
 				</Field>
 				<Field>
 					<FieldLabel>Сектор</FieldLabel>

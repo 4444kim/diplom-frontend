@@ -7,12 +7,40 @@ interface EChartProps {
 	option: EChartsCoreOption
 	ariaLabel: string
 	className?: string
+	/** Индекс точки под перекрестием; null — курсор ушёл с графика. */
+	onPointer?: (index: number | null) => void
+	/** Новое окно масштаба в процентах ряда. */
+	onZoom?: (window: { start: number; end: number }) => void
 }
 
-export function EChart({ option, ariaLabel, className }: EChartProps) {
+interface AxisPointerEvent {
+	dataIndex?: number
+	axesInfo?: { value: number | string }[]
+}
+
+interface DataZoomEvent {
+	start?: number
+	end?: number
+	batch?: { start: number; end: number }[]
+}
+
+export function EChart({
+	option,
+	ariaLabel,
+	className,
+	onPointer,
+	onZoom,
+}: EChartProps) {
 	const containerRef = useRef<HTMLDivElement>(null)
 	const chartRef = useRef<EChartsType | null>(null)
 	const optionRef = useRef(option)
+	const pointerRef = useRef(onPointer)
+	const zoomRef = useRef(onZoom)
+
+	useEffect(() => {
+		pointerRef.current = onPointer
+		zoomRef.current = onZoom
+	})
 
 	useEffect(() => {
 		optionRef.current = option
@@ -29,6 +57,19 @@ export function EChart({ option, ariaLabel, className }: EChartProps) {
 			const chart = echarts.init(container, undefined, { renderer: 'svg' })
 			chartRef.current = chart
 			chart.setOption(optionRef.current)
+			chart.on('updateAxisPointer', (event) => {
+				const info = (event as AxisPointerEvent).axesInfo?.[0]
+				pointerRef.current?.(
+					info && typeof info.value === 'number' ? info.value : null,
+				)
+			})
+			chart.getZr().on('globalout', () => pointerRef.current?.(null))
+			chart.on('dataZoom', (event) => {
+				const zoom = event as DataZoomEvent
+				const window = zoom.batch?.[0] ?? zoom
+				if (window.start !== undefined && window.end !== undefined)
+					zoomRef.current?.({ start: window.start, end: window.end })
+			})
 			observer = new ResizeObserver(() => chart.resize())
 			observer.observe(container)
 		})

@@ -6,7 +6,11 @@ import type {
 	PriceSeriesResponse,
 } from '@/shared/api/contract'
 import { http } from '@/shared/api/http'
-import type { InstrumentFilters, PricePeriod } from '../lib/filters'
+import {
+	sortParam,
+	type InstrumentFilters,
+	type PricePeriod,
+} from '../lib/filters'
 
 export const marketApi = {
 	instruments: (filters: InstrumentFilters, signal?: AbortSignal) =>
@@ -16,7 +20,8 @@ export const marketApi = {
 				query: filters.query,
 				type: filters.type,
 				sector: filters.sector,
-				sort: filters.sort,
+				risk: filters.risk,
+				sort: sortParam[filters.sort],
 				order: filters.order,
 				watchlist: filters.watchlist || undefined,
 				page_size: 100,

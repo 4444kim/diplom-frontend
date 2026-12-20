@@ -3,6 +3,7 @@ import type {
 	ConfirmImportRequest,
 	CreateImportRequest,
 	CreateOptimizationRequest,
+	DepositComparisonResponse,
 	ImportResponse,
 	ObservationResponse,
 	OptimizationResponse,
@@ -55,6 +56,11 @@ export const portfolioApi = {
 		}),
 	risk: (id: string, signal?: AbortSignal) =>
 		http.data<RiskResponse>(`${base(id)}/risk`, { signal }),
+	depositComparison: (id: string, period: ValuationPeriod, signal?: AbortSignal) =>
+		http.data<DepositComparisonResponse>(`${base(id)}/deposit-comparison`, {
+			signal,
+			query: { period },
+		}),
 	versions: (id: string, signal?: AbortSignal) =>
 		http.data<VersionSummaryResponse[]>(`${base(id)}/versions`, { signal }),
 	version: (versionId: string, signal?: AbortSignal) =>

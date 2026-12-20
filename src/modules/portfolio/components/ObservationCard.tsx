@@ -60,8 +60,8 @@ export function ObservationCard({
 					{data.status === 'NOT_STARTED'
 						? 'Зафиксируйте стартовую стоимость и следите, как портфель ведёт себя на реальных котировках.'
 						: data.status === 'ACTIVE'
-							? `Идёт с ${formatDate(data.started_on)} до ${formatDate(data.horizon_end)}.`
-							: `Завершено ${formatDate(data.completed_on)}.`}
+							? `Идёт с ${formatDate(data.started_on)} до ${formatDate(data.horizon_end)}`
+							: `Завершено ${formatDate(data.completed_on)}`}
 				</CardDescription>
 			</CardHeader>
 			{data.status !== 'NOT_STARTED' && (

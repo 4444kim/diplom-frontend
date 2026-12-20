@@ -1,72 +1,101 @@
+/*
+ * Investment DSS — «ночной терминал».
+ * Тёмная база с синим подтоном, небесно-голубой акцент действий.
+ * Происхождение числа кодируется цветом и начертанием во всём интерфейсе:
+ *   факт      — голубая сплошная линия;
+ *   оценка    — фиолетовый, пунктир, пометка «оценка»;
+ *   депозит   — золото, ступенчатая линия.
+ * Цвет никогда не единственный носитель смысла: знак, стрелка или подпись рядом.
+ */
 :root {
-	--color-ink: #1e2f44;
-	--color-ink-muted: #5b6b7e;
-	--color-ink-subtle: #8494a7;
-	--color-navy: #23466b;
-	--color-navy-strong: #1a3653;
-	--color-canvas: #f3f6fa;
-	--color-surface: #ffffff;
-	--color-tint: #e8f0f8;
-	--color-line: #d5dee8;
-	--color-line-strong: #b4c4d6;
-	--color-green: #285d52;
-	--color-green-tint: #e3f0ed;
-	--color-amber: #8a6a2b;
-	--color-amber-tint: #f8f0e2;
-	--color-red: #9b3b3b;
-	--color-red-tint: #f6e9e9;
+	color-scheme: dark;
 
-	--background: var(--color-canvas);
-	--foreground: var(--color-ink);
-	--card: var(--color-surface);
-	--card-foreground: var(--color-ink);
-	--popover: var(--color-surface);
-	--popover-foreground: var(--color-ink);
-	--primary: var(--color-navy);
-	--primary-hover: var(--color-navy-strong);
-	--primary-foreground: #ffffff;
-	--secondary: var(--color-tint);
-	--secondary-foreground: var(--color-navy);
-	--muted: #eef2f7;
-	--muted-foreground: var(--color-ink-muted);
-	--subtle-foreground: var(--color-ink-subtle);
-	--accent: var(--color-tint);
-	--accent-foreground: var(--color-navy);
-	--destructive: var(--color-red);
-	--destructive-foreground: #ffffff;
+	--color-night: #0b1320;
+	--color-panel: #111b2a;
+	--color-raised: #182437;
+	--color-hover: #1f2d43;
+	--color-line: #22314a;
+	--color-line-strong: #33466a;
+
+	--color-text: #e6edf5;
+	--color-text-muted: #94a4ba;
+	--color-text-subtle: #6b7d96;
+
+	--color-sky: #3fb8d4;
+	--color-sky-strong: #66cbe2;
+	--color-sky-tint: #12313d;
+
+	--color-up: #2dbe8c;
+	--color-up-tint: #0f2e28;
+	--color-down: #f2646f;
+	--color-down-tint: #3a1820;
+	--color-warn: #f0a04b;
+	--color-warn-tint: #36260f;
+
+	--color-estimate: #a28bff;
+	--color-estimate-tint: #231d45;
+	--color-deposit: #d8b25a;
+	--color-deposit-tint: #2f2713;
+
+	--background: var(--color-night);
+	--foreground: var(--color-text);
+	--card: var(--color-panel);
+	--card-foreground: var(--color-text);
+	--popover: var(--color-raised);
+	--popover-foreground: var(--color-text);
+	--primary: var(--color-sky);
+	--primary-hover: var(--color-sky-strong);
+	--primary-foreground: #06202a;
+	--secondary: var(--color-raised);
+	--secondary-foreground: var(--color-text);
+	--muted: var(--color-raised);
+	--muted-foreground: var(--color-text-muted);
+	--subtle-foreground: var(--color-text-subtle);
+	--accent: var(--color-hover);
+	--accent-foreground: var(--color-text);
+	--destructive: var(--color-down);
+	--destructive-foreground: #2a0a0f;
 	--border: var(--color-line);
 	--border-strong: var(--color-line-strong);
 	--input: var(--color-line-strong);
-	--ring: #5f86ad;
-	--positive: var(--color-green);
-	--positive-soft: var(--color-green-tint);
-	--warning: var(--color-amber);
-	--warning-soft: var(--color-amber-tint);
-	--negative: var(--color-red);
-	--negative-soft: var(--color-red-tint);
-	--info: var(--color-navy);
-	--info-soft: var(--color-tint);
+	--ring: var(--color-sky);
+	--positive: var(--color-up);
+	--positive-soft: var(--color-up-tint);
+	--warning: var(--color-warn);
+	--warning-soft: var(--color-warn-tint);
+	--negative: var(--color-down);
+	--negative-soft: var(--color-down-tint);
+	--info: var(--color-sky);
+	--info-soft: var(--color-sky-tint);
+	--estimate: var(--color-estimate);
+	--estimate-soft: var(--color-estimate-tint);
+	--deposit: var(--color-deposit);
+	--deposit-soft: var(--color-deposit-tint);
 
-	--chart-1: #23466b;
-	--chart-2: #4f7fa8;
-	--chart-3: #8fb3d1;
-	--chart-4: #3f7d6e;
-	--chart-5: #b08c4a;
-	--chart-6: #9aa7b6;
-	--chart-forecast: #8fb3d1;
-	--chart-grid: #e3e9f0;
+	--chart-1: #3fb8d4;
+	--chart-2: #7b9cff;
+	--chart-3: #2dbe8c;
+	--chart-4: #d8b25a;
+	--chart-5: #c77dd8;
+	--chart-6: #6b7d96;
+	--chart-fact: var(--color-sky);
+	--chart-forecast: var(--color-estimate);
+	--chart-deposit: var(--color-deposit);
+	--chart-grid: #1a2638;
+	--chart-crosshair: #6b7d96;
 
-	--radius-control: 0.5rem;
-	--radius-card: 0.875rem;
-	--radius-sheet: 1.25rem;
+	--radius-control: 0.375rem;
+	--radius-card: 0.625rem;
+	--radius-sheet: 1rem;
 
 	--duration-fast: 120ms;
-	--duration-base: 200ms;
-	--duration-slow: 320ms;
+	--duration-base: 180ms;
+	--duration-slow: 280ms;
 	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
 	--nav-bottom-height: 4rem;
-	--content-max: 64rem;
+	--nav-rail-width: 5.5rem;
+	--content-max: 80rem;
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 

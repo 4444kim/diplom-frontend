@@ -124,6 +124,8 @@ export function instrumentSummary(
 	const points = priceSeries(instrument)
 	const last = points[points.length - 1]
 	const previous = previousPoint(points)
+	const year = lastYear(points).map((point) => point.value)
+	const volatility = annualVolatility(year)
 	return {
 		ticker: instrument.ticker,
 		name: instrument.name,
@@ -138,7 +140,22 @@ export function instrumentSummary(
 		provider: 'TEST',
 		is_test: true,
 		in_watchlist: inWatchlist,
+		return_1y_pct:
+			points.length >= TRADING_DAYS && year.length
+				? changePct(year[0] ?? 0, year[year.length - 1] ?? 0)
+				: null,
+		volatility_1y_pct: volatility,
+		risk_level: riskLevel(volatility),
+		spark: points.slice(-30).map((point) => point.value),
 	}
+}
+
+/** Уровень риска по годовой волатильности: до 15 % — низкий, до 30 % — средний. */
+export function riskLevel(volatility: number | null) {
+	if (volatility === null) return null
+	if (volatility < 15) return 'LOW' as const
+	if (volatility < 30) return 'MEDIUM' as const
+	return 'HIGH' as const
 }
 
 export function instrumentStats(
