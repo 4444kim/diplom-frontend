@@ -95,6 +95,9 @@ export function seed(version: number): MockDb {
 			max_loss_pct: 15,
 			target_annual_pct: 9,
 			instrument_types: ['STOCK', 'ETF'],
+			goal: 'BEAT_DEPOSIT',
+			loss_capacity: 'MEDIUM',
+			risk_willingness: 'MEDIUM',
 		},
 		timestamp(mainDay, 9),
 	)

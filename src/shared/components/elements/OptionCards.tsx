@@ -17,19 +17,24 @@ export function OptionCards<T extends string>({
 	options,
 	onChange,
 	label,
+	columns = 1,
+	invalid,
 }: {
-	value: T
+	value: T | null
 	options: Option<T>[]
 	onChange: (value: T) => void
 	label: string
+	columns?: 1 | 2
+	invalid?: boolean
 }) {
 	const id = useId()
 	return (
 		<RadioGroup
-			value={value}
+			value={value ?? ''}
 			onValueChange={(next) => onChange(next as T)}
 			aria-label={label}
-			className="grid gap-2"
+			aria-invalid={invalid || undefined}
+			className={cn('grid gap-2', columns === 2 && 'sm:grid-cols-2')}
 		>
 			{options.map((option) => {
 				const itemId = `${id}-${option.value}`
@@ -40,6 +45,7 @@ export function OptionCards<T extends string>({
 						className={cn(
 							'flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors hover:border-border-strong',
 							value === option.value && 'border-primary/70 bg-primary/5',
+							invalid && value === null && 'border-negative/60',
 							option.disabled &&
 								'cursor-not-allowed opacity-60 hover:border-border',
 						)}

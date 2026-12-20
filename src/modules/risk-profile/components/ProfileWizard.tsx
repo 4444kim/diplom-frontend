@@ -22,11 +22,13 @@ import { RiskStep } from './RiskStep'
 const steps = [
 	{
 		title: 'Сумма и срок',
-		description: 'Сколько и на какой период вы планируете инвестировать.',
+		description:
+			'Сколько, на какой срок и ради чего вы планируете инвестировать.',
 	},
 	{
 		title: 'Риск и предпочтения',
-		description: 'Сколько вы готовы временно потерять и что рассматривать.',
+		description:
+			'Как потеря повлияет на вас, сколько вы готовы временно потерять и что рассматривать.',
 	},
 ]
 
@@ -88,6 +90,7 @@ export function ProfileWizard({
 				<RiskStep
 					defaultValues={riskDefaults(profile)}
 					investableKzt={investable(amount.output) ?? 0}
+					goal={amount.output.goal}
 					submitLabel={submitLabel}
 					pending={pending}
 					onBack={() => setStep(0)}

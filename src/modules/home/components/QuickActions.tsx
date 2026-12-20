@@ -29,7 +29,7 @@ export function QuickActions({ home }: { home: HomeResponse }) {
 			id: 'existing',
 			label: 'Добавить свои активы',
 			icon: FolderInput,
-			link: { to: '/portfolios/import' },
+			link: { to: '/portfolios/holdings' },
 		},
 		...(home.portfolio
 			? [

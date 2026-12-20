@@ -4,6 +4,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { ChipGroup } from '@/shared/components/elements/ChipGroup'
 import { describedBy, FormField } from '@/shared/components/elements/FormField'
 import { NumberInput } from '@/shared/components/elements/NumberInput'
+import { OptionCards } from '@/shared/components/elements/OptionCards'
 import { formatKzt, formatMonths } from '@/shared/finance/format'
 import { Button } from '@/shared/components/ui/button'
 import {
@@ -14,7 +15,7 @@ import {
 	FieldLabel,
 } from '@/shared/components/ui/field'
 import { Switch } from '@/shared/components/ui/switch'
-import { HORIZON_PRESETS, investable } from '../lib/profile'
+import { goalLabels, HORIZON_PRESETS, investable } from '../lib/profile'
 import {
 	amountStepSchema,
 	type AmountStepOutput,
@@ -23,6 +24,7 @@ import {
 import { StepActions } from './elements/StepActions'
 
 const CUSTOM = 'custom'
+const goals = Object.keys(goalLabels) as (keyof typeof goalLabels)[]
 const horizonOptions = [
 	...HORIZON_PRESETS.map((months) => ({
 		value: String(months),
@@ -180,6 +182,30 @@ export function AmountStep({ defaultValues, onNext }: AmountStepProps) {
 									className="max-w-40"
 								/>
 							)}
+						</FormField>
+					)}
+				/>
+
+				<Controller
+					control={form.control}
+					name="goal"
+					render={({ field }) => (
+						<FormField
+							id="goal"
+							label="Чего вы хотите добиться"
+							error={errors.goal?.message}
+						>
+							<OptionCards
+								label="Инвестиционная цель"
+								columns={2}
+								value={field.value}
+								onChange={field.onChange}
+								invalid={Boolean(errors.goal)}
+								options={goals.map((goal) => ({
+									value: goal,
+									...goalLabels[goal],
+								}))}
+							/>
 						</FormField>
 					)}
 				/>

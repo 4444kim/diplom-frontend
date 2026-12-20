@@ -7,6 +7,7 @@ import { homeRoutes } from './handlers/home'
 import { importRoutes } from './handlers/imports'
 import { marketRoutes } from './handlers/market'
 import { optimizationRoutes } from './handlers/optimizations'
+import { holdingsRoutes } from './handlers/holdings'
 import { portfolioRoutes } from './handlers/portfolios'
 import { profileRoutes } from './handlers/profiles'
 import { reportRoutes } from './handlers/reports'
@@ -27,6 +28,7 @@ const routes = [
 	...marketRoutes,
 	...systemRoutes,
 	...analysisRoutes,
+	...holdingsRoutes,
 	...portfolioRoutes,
 	...optimizationRoutes,
 	...homeRoutes,

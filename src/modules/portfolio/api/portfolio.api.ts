@@ -12,6 +12,9 @@ import type {
 	RiskResponse,
 	SavePortfolioRequest,
 	SaveScenarioRequest,
+	HoldingsAssessmentResponse,
+	HoldingsRequest,
+	SaveHoldingsRequest,
 	ScenarioImpactResponse,
 	ScenarioRequest,
 	StartObservationRequest,
@@ -59,6 +62,18 @@ export const portfolioApi = {
 		}),
 	risk: (id: string, signal?: AbortSignal) =>
 		http.data<RiskResponse>(`${base(id)}/risk`, { signal }),
+	evaluateHoldings: (body: HoldingsRequest, signal?: AbortSignal) =>
+		http.data<HoldingsAssessmentResponse>('/holdings/evaluate', {
+			method: 'POST',
+			body,
+			signal,
+		}),
+	saveHoldings: (body: SaveHoldingsRequest, idempotencyKey: string) =>
+		http.data<PortfolioResponse>('/holdings', {
+			method: 'POST',
+			body,
+			idempotencyKey,
+		}),
 	evaluateScenario: (id: string, body: ScenarioRequest, signal?: AbortSignal) =>
 		http.data<ScenarioImpactResponse>(`${base(id)}/scenarios/evaluate`, {
 			method: 'POST',

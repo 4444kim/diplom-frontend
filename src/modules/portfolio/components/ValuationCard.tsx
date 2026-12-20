@@ -49,6 +49,11 @@ export function ValuationCard({ portfolioId }: { portfolioId: string }) {
 						error={valuations.error}
 						onRetry={() => void valuations.refetch()}
 					/>
+				) : valuations.data.points.length < 2 ? (
+					<p className="flex h-56 items-center justify-center rounded-md border border-dashed px-6 text-center text-sm text-muted-foreground sm:h-64">
+						Портфель создан недавно. График появится после следующего торгового
+						дня.
+					</p>
 				) : (
 					<TimeSeriesChart
 						points={valuations.data.points}

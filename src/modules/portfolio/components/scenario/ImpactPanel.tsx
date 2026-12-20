@@ -392,8 +392,8 @@ export function ImpactPanel({
 			</table>
 			<p className="text-xs text-subtle-foreground">
 				Доходность, риск и волатильность — оценки модели за{' '}
-				{impact.horizon_months} мес. по ценам на {formatDate(impact.as_of)}.
-				Зелёный и красный цвет показывают, стало лучше или хуже.
+				{impact.horizon_months} мес. Зелёный и красный цвет показывают, стало
+				лучше или хуже. Цены на {formatDate(impact.as_of)}
 			</p>
 
 			<DepositLine
@@ -401,39 +401,10 @@ export function ImpactPanel({
 				after={impact.after}
 			/>
 
-			{impact.reactions.length > 0 && (
-				<section
-					aria-label="Что меняется"
-					className="flex flex-col gap-2"
-				>
-					<h3 className="text-sm font-semibold">Что меняется</h3>
-					<ul className="flex flex-col gap-2">
-						{impact.reactions.map((reaction) => {
-							const meta = reactionIcon[reaction.tone]
-							return (
-								<li
-									key={reaction.kind}
-									className="flex animate-in items-start gap-2.5 rounded-md border bg-background/40 p-2.5 fade-in-0"
-								>
-									<meta.icon
-										aria-hidden
-										className={cn('mt-0.5 size-4 shrink-0', meta.tone)}
-									/>
-									<span className="flex flex-col gap-0.5">
-										<span className="text-sm font-medium">
-											<span className="sr-only">{meta.label}: </span>
-											{reaction.title}
-										</span>
-										<span className="text-xs text-muted-foreground">
-											{reaction.text}
-										</span>
-									</span>
-								</li>
-							)
-						})}
-					</ul>
-				</section>
-			)}
+			<ReactionList
+				title="Что меняется"
+				items={impact.reactions}
+			/>
 
 			<AllocationCompare impact={impact} />
 
@@ -443,5 +414,49 @@ export function ImpactPanel({
 				</p>
 			)}
 		</div>
+	)
+}
+
+/** Список реакций системы: значок и цвет дублируются словами для доступности. */
+export function ReactionList({
+	title,
+	items,
+}: {
+	title: string
+	items: ScenarioReactionResponse[]
+}) {
+	if (!items.length) return null
+	return (
+		<section
+			aria-label={title}
+			className="flex flex-col gap-2"
+		>
+			<h3 className="text-sm font-semibold">{title}</h3>
+			<ul className="flex flex-col gap-2">
+				{items.map((reaction) => {
+					const meta = reactionIcon[reaction.tone]
+					return (
+						<li
+							key={reaction.kind + reaction.title}
+							className="flex items-start gap-2.5 rounded-md border bg-background/40 p-2.5"
+						>
+							<meta.icon
+								aria-hidden
+								className={cn('mt-0.5 size-4 shrink-0', meta.tone)}
+							/>
+							<span className="flex flex-col gap-0.5">
+								<span className="text-sm font-medium">
+									<span className="sr-only">{meta.label}: </span>
+									{reaction.title}
+								</span>
+								<span className="text-xs text-muted-foreground">
+									{reaction.text}
+								</span>
+							</span>
+						</li>
+					)
+				})}
+			</ul>
+		</section>
 	)
 }

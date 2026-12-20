@@ -1,7 +1,12 @@
 import type { ProfileResponse } from '@/shared/api/contract'
 import { DescriptionList } from '@/shared/components/elements/DescriptionList'
 import { formatKzt, formatMonths, formatPercent } from '@/shared/finance/format'
-import { instrumentTypeLabels } from '../lib/profile'
+import {
+	capacityLabels,
+	goalLabels,
+	instrumentTypeLabels,
+	willingnessLabels,
+} from '../lib/profile'
 
 export function ProfileSummary({ profile }: { profile: ProfileResponse }) {
 	const lossKzt = (Number(profile.investable_kzt) * profile.max_loss_pct) / 100
@@ -16,8 +21,24 @@ export function ProfileSummary({ profile }: { profile: ProfileResponse }) {
 				},
 				{ label: 'Срок', value: formatMonths(profile.horizon_months) },
 				{
+					label: 'Цель',
+					value: profile.goal ? goalLabels[profile.goal].label : 'не указана',
+				},
+				{
+					label: 'Если потеряете часть денег',
+					value: profile.loss_capacity
+						? capacityLabels[profile.loss_capacity].label
+						: 'не указано',
+				},
+				{
+					label: 'При просадке на 15 %',
+					value: profile.risk_willingness
+						? willingnessLabels[profile.risk_willingness].label
+						: 'не указано',
+				},
+				{
 					label: 'Допустимая потеря',
-					value: `${formatPercent(profile.max_loss_pct, { fractionDigits: 0 })} · ${formatKzt(lossKzt)}`,
+					value: `${formatPercent(profile.max_loss_pct, { fractionDigits: 0 })}, до ${formatKzt(lossKzt)}`,
 				},
 				{
 					label: 'Ориентир доходности',

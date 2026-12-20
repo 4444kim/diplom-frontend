@@ -39,6 +39,7 @@ export const versionSourceLabels: Record<
 	OPTIMIZATION: 'Оптимизация',
 	IMPORT: 'Импорт из файла',
 	MANUAL: 'Изменение состава',
+	HOLDINGS: 'Существующие активы',
 }
 
 export const objectiveMeta = {

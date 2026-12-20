@@ -7,6 +7,10 @@ export const LIMITS = {
 	target: { min: 0, max: 100 },
 } as const
 
+const level = z.enum(['LOW', 'MEDIUM', 'HIGH'])
+const choice = <T extends z.ZodType>(schema: T, message: string) =>
+	schema.nullable().refine((value) => value !== null, message)
+
 const required = (message: string) =>
 	z
 		.number(message)
@@ -31,6 +35,10 @@ export const amountStepSchema = z
 					value <= LIMITS.horizon.max),
 			'Срок — от 1 до 120 месяцев',
 		),
+		goal: choice(
+			z.enum(['PRESERVE', 'INCOME', 'GROWTH', 'BEAT_DEPOSIT']),
+			'Выберите цель',
+		),
 	})
 	.superRefine((values, context) => {
 		if (!values.has_reserve) return
@@ -52,6 +60,8 @@ export const amountStepSchema = z
 	})
 
 export const riskStepSchema = z.object({
+	loss_capacity: choice(level, 'Выберите вариант'),
+	risk_willingness: choice(level, 'Выберите вариант'),
 	max_loss_pct: required('Укажите допустимую потерю').refine(
 		(value) =>
 			value === null ||

@@ -5,6 +5,9 @@ import { Disclosure } from '@/shared/components/elements/Disclosure'
 import { describedBy, FormField } from '@/shared/components/elements/FormField'
 import { NumberInput } from '@/shared/components/elements/NumberInput'
 import { formatKzt } from '@/shared/finance/format'
+import { TriangleAlert } from 'lucide-react'
+import { OptionCards } from '@/shared/components/elements/OptionCards'
+import { Alert, AlertDescription } from '@/shared/components/ui/alert'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import {
 	Field,
@@ -15,14 +18,22 @@ import {
 	FieldSet,
 } from '@/shared/components/ui/field'
 import { SubmitButton } from '@/shared/components/elements/SubmitButton'
-import { instrumentTypeLabels, MAX_LOSS_PRESETS } from '../lib/profile'
+import {
+	capacityLabels,
+	instrumentTypeLabels,
+	MAX_LOSS_PRESETS,
+	riskConsistency,
+	willingnessLabels,
+} from '../lib/profile'
 import {
 	riskStepSchema,
+	type AmountStepOutput,
 	type RiskStepOutput,
 	type RiskStepValues,
 } from '../validation/profile.schema'
 import { StepActions } from './elements/StepActions'
 
+const levels = ['LOW', 'MEDIUM', 'HIGH'] as const
 const lossOptions = MAX_LOSS_PRESETS.map((value) => ({
 	value: String(value),
 	label: `${value}%`,
@@ -34,6 +45,7 @@ const instrumentTypes = Object.keys(
 interface RiskStepProps {
 	defaultValues: RiskStepValues
 	investableKzt: number
+	goal: AmountStepOutput['goal']
 	submitLabel: string
 	pending: boolean
 	onBack: () => void
@@ -43,6 +55,7 @@ interface RiskStepProps {
 export function RiskStep({
 	defaultValues,
 	investableKzt,
+	goal,
 	submitLabel,
 	pending,
 	onBack,
@@ -54,6 +67,17 @@ export function RiskStep({
 	})
 	const { errors } = form.formState
 	const maxLoss = useWatch({ control: form.control, name: 'max_loss_pct' })
+	const capacity = useWatch({ control: form.control, name: 'loss_capacity' })
+	const willingness = useWatch({
+		control: form.control,
+		name: 'risk_willingness',
+	})
+	const mismatch = riskConsistency({
+		maxLossPct: maxLoss,
+		capacity,
+		willingness,
+		goal,
+	})
 	const lossHint =
 		maxLoss !== null && maxLoss !== undefined
 			? `Это до ${formatKzt((investableKzt * maxLoss) / 100)} от доступной суммы при неблагоприятном сценарии.`
@@ -66,6 +90,54 @@ export function RiskStep({
 			className="flex flex-col gap-6"
 		>
 			<FieldGroup>
+				<Controller
+					control={form.control}
+					name="loss_capacity"
+					render={({ field }) => (
+						<FormField
+							id="capacity"
+							label="Если вы потеряете часть этих денег"
+							description="Финансовая способность переносить убытки."
+							error={errors.loss_capacity?.message}
+						>
+							<OptionCards
+								label="Способность переносить убытки"
+								value={field.value}
+								onChange={field.onChange}
+								invalid={Boolean(errors.loss_capacity)}
+								options={levels.map((item) => ({
+									value: item,
+									...capacityLabels[item],
+								}))}
+							/>
+						</FormField>
+					)}
+				/>
+
+				<Controller
+					control={form.control}
+					name="risk_willingness"
+					render={({ field }) => (
+						<FormField
+							id="willingness"
+							label="Портфель за месяц упал на 15 %. Что вы сделаете"
+							description="Готовность принимать риск."
+							error={errors.risk_willingness?.message}
+						>
+							<OptionCards
+								label="Готовность принимать риск"
+								value={field.value}
+								onChange={field.onChange}
+								invalid={Boolean(errors.risk_willingness)}
+								options={levels.map((item) => ({
+									value: item,
+									...willingnessLabels[item],
+								}))}
+							/>
+						</FormField>
+					)}
+				/>
+
 				<Controller
 					control={form.control}
 					name="max_loss_pct"
@@ -100,6 +172,13 @@ export function RiskStep({
 						</FormField>
 					)}
 				/>
+
+				{mismatch && (
+					<Alert variant="warning">
+						<TriangleAlert />
+						<AlertDescription>{mismatch}</AlertDescription>
+					</Alert>
+				)}
 
 				<Controller
 					control={form.control}

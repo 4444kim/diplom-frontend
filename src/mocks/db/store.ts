@@ -3,7 +3,7 @@ import type { MockDb } from './types'
 
 const STORAGE_KEY = 'investment-dss.mock-db'
 const REFRESH_KEY = 'investment-dss.mock-refresh'
-const SCHEMA_VERSION = 7
+const SCHEMA_VERSION = 8
 
 function load(): MockDb {
 	try {

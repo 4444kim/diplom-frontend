@@ -32,6 +32,12 @@ const createProfile = z.object({
 	instrument_types: z
 		.array(z.enum(['STOCK', 'ETF']))
 		.min(1, 'Выберите хотя бы один тип инструментов'),
+	goal: z
+		.enum(['PRESERVE', 'INCOME', 'GROWTH', 'BEAT_DEPOSIT'])
+		.nullable()
+		.optional(),
+	loss_capacity: z.enum(['LOW', 'MEDIUM', 'HIGH']).nullable().optional(),
+	risk_willingness: z.enum(['LOW', 'MEDIUM', 'HIGH']).nullable().optional(),
 })
 
 const view = <T extends { user_id: string }>(profile: T) =>

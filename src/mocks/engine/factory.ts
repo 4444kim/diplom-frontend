@@ -42,6 +42,9 @@ export function buildProfile(
 		max_loss_pct: input.max_loss_pct,
 		target_annual_pct: input.target_annual_pct ?? null,
 		instrument_types: input.instrument_types,
+		goal: input.goal ?? null,
+		loss_capacity: input.loss_capacity ?? null,
+		risk_willingness: input.risk_willingness ?? null,
 		created_at: createdAt,
 	}
 }

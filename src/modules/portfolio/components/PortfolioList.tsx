@@ -1,4 +1,4 @@
-import { FileUp, FolderOpen } from 'lucide-react'
+import { FolderInput, FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { EmptyState } from '@/shared/components/elements/EmptyState'
@@ -33,9 +33,9 @@ export function PortfolioList() {
 					asChild
 					variant="outline"
 				>
-					<Link to="/portfolios/import">
-						<FileUp data-icon="inline-start" />
-						Импорт из CSV
+					<Link to="/portfolios/holdings">
+						<FolderInput data-icon="inline-start" />
+						Добавить свои активы
 					</Link>
 				</Button>
 			</div>

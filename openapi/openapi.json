@@ -3487,6 +3487,116 @@
           }
         }
       }
+    },
+    "/api/v1/holdings/evaluate": {
+      "post": {
+        "operationId": "Holdings_evaluate",
+        "summary": "Оценить существующие активы",
+        "description": "Предложено фронтендом, в backend пока нет. Ничего не сохраняет.",
+        "tags": [
+          "Portfolios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Оценка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HoldingsAssessmentResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/holdings": {
+      "post": {
+        "operationId": "Holdings_save",
+        "summary": "Сохранить существующие активы портфелем",
+        "description": "Предложено фронтендом, в backend пока нет. ",
+        "tags": [
+          "Portfolios"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHoldingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Портфель",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PortfolioResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "info": {
@@ -3757,6 +3867,37 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "goal": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "PRESERVE",
+              "INCOME",
+              "GROWTH",
+              "BEAT_DEPOSIT"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Инвестиционная цель"
+          },
+          "loss_capacity": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Финансовая способность переносить убытки: насколько потеря повлияет на жизнь"
+          },
+          "risk_willingness": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Готовность принимать риск: как пользователь поведёт себя при просадке"
           }
         },
         "required": [
@@ -3769,7 +3910,10 @@
           "max_loss_pct",
           "target_annual_pct",
           "instrument_types",
-          "created_at"
+          "created_at",
+          "goal",
+          "loss_capacity",
+          "risk_willingness"
         ]
       },
       "CreateProfileRequest": {
@@ -3817,6 +3961,37 @@
                 "ETF"
               ]
             }
+          },
+          "goal": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "PRESERVE",
+              "INCOME",
+              "GROWTH",
+              "BEAT_DEPOSIT"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Инвестиционная цель"
+          },
+          "loss_capacity": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Финансовая способность переносить убытки: насколько потеря повлияет на жизнь"
+          },
+          "risk_willingness": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "description": "Предложено фронтендом, в backend пока нет. Готовность принимать риск: как пользователь поведёт себя при просадке"
           }
         },
         "required": [
@@ -5335,7 +5510,8 @@
               "ANALYSIS",
               "OPTIMIZATION",
               "IMPORT",
-              "MANUAL"
+              "MANUAL",
+              "HOLDINGS"
             ]
           },
           "priced_on": {
@@ -5806,7 +5982,8 @@
               "ANALYSIS",
               "OPTIMIZATION",
               "IMPORT",
-              "MANUAL"
+              "MANUAL",
+              "HOLDINGS"
             ]
           },
           "capital_kzt": {
@@ -5931,7 +6108,8 @@
               "ANALYSIS",
               "OPTIMIZATION",
               "IMPORT",
-              "MANUAL"
+              "MANUAL",
+              "HOLDINGS"
             ]
           },
           "capital_kzt": {
@@ -7646,6 +7824,229 @@
           "is_test"
         ],
         "description": "Предложено фронтендом, в backend пока нет. Предварительная оценка последствий. Сохранённый портфель не меняется."
+      },
+      "HoldingInput": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Количество бумаг, можно дробное"
+          },
+          "avg_price": {
+            "type": "string",
+            "description": "Средняя цена покупки одной бумаги в валюте currency"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "KZT"
+            ]
+          },
+          "purchased_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Дата покупки; без неё курс берётся на сегодня"
+          }
+        },
+        "required": [
+          "ticker",
+          "quantity",
+          "avg_price",
+          "currency"
+        ]
+      },
+      "HoldingsRequest": {
+        "type": "object",
+        "properties": {
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingInput"
+            },
+            "maxItems": 40
+          },
+          "cash_kzt": {
+            "type": "string",
+            "description": "Свободные средства для дополнительных инвестиций"
+          }
+        },
+        "required": [
+          "positions",
+          "cash_kzt"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Существующие активы пользователя (Flow 5)"
+      },
+      "SaveHoldingsRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HoldingsRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Сохранить существующие активы портфелем"
+      },
+      "HoldingRowResponse": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number",
+            "description": "Номер строки в запросе, с 0"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "issue": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "UNKNOWN_TICKER",
+              "NO_PRICE_HISTORY",
+              "INVALID_QUANTITY",
+              "INVALID_PRICE",
+              "FUTURE_DATE",
+              "DUPLICATE_TICKER",
+              "PRICE_FAR_FROM_MARKET"
+            ]
+          },
+          "issue_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "blocking": {
+            "type": "boolean",
+            "description": "Строку нельзя сохранить, пока ошибка не исправлена"
+          },
+          "cost_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "value_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "pnl_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "pnl_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "weight": {
+            "type": "number"
+          },
+          "last_price_usd": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index",
+          "ticker",
+          "name",
+          "issue",
+          "issue_text",
+          "blocking",
+          "cost_kzt",
+          "value_kzt",
+          "pnl_kzt",
+          "pnl_pct",
+          "weight",
+          "last_price_usd"
+        ]
+      },
+      "HoldingsAssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingRowResponse"
+            }
+          },
+          "cost_kzt": {
+            "type": "string",
+            "description": "Первоначальная стоимость: сумма покупок и свободные средства"
+          },
+          "value_kzt": {
+            "type": "string",
+            "description": "Текущая рыночная стоимость с учётом свободных средств"
+          },
+          "cash_kzt": {
+            "type": "string"
+          },
+          "pnl_kzt": {
+            "type": "string",
+            "nullable": true
+          },
+          "pnl_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/ScenarioSnapshotResponse"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "max_loss_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioReactionResponse"
+            },
+            "description": "Обнаруженные проблемы и сильные стороны"
+          },
+          "can_save": {
+            "type": "boolean"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "cost_kzt",
+          "value_kzt",
+          "cash_kzt",
+          "pnl_kzt",
+          "pnl_pct",
+          "snapshot",
+          "horizon_months",
+          "max_loss_pct",
+          "findings",
+          "can_save",
+          "as_of",
+          "is_test"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Оценка существующего портфеля до сохранения (Flow 5.3–5.4)"
       }
     }
   },

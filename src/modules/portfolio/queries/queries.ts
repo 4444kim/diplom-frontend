@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { ScenarioRequest } from '@/shared/api/contract'
+import type { HoldingsRequest, ScenarioRequest } from '@/shared/api/contract'
 import type {
 	AttributionPeriod,
 	PortfolioStatusFilter,
@@ -15,6 +15,7 @@ import {
 	portfoliosQuery,
 	riskQuery,
 	scenarioQuery,
+	holdingsQuery,
 	valuationsQuery,
 	versionQuery,
 	versionsQuery,
@@ -67,6 +68,14 @@ export const useScenarioImpact = (
 			id,
 			request ?? { base_version_id: '', positions: [], cash_kzt: '0' },
 		),
+		enabled: request !== null,
+		placeholderData: keepPreviousData,
+	})
+
+/** Оценка существующих активов до сохранения. */
+export const useHoldingsAssessment = (request: HoldingsRequest | null) =>
+	useQuery({
+		...holdingsQuery(request ?? { positions: [], cash_kzt: '0' }),
 		enabled: request !== null,
 		placeholderData: keepPreviousData,
 	})

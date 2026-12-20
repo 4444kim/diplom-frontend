@@ -5,6 +5,7 @@ import type {
 	CreateOptimizationRequest,
 	ImportResponse,
 	SaveScenarioRequest,
+	SaveHoldingsRequest,
 	UpdateImportRowRequest,
 } from '@/shared/api/contract'
 import { errorMessage } from '@/shared/api/errors'
@@ -207,6 +208,25 @@ export function useSaveScenario(id: string) {
 		onSuccess: (version) => {
 			invalidate(id)
 			toast.success(`Сохранена версия ${version.version}`)
+		},
+	})
+}
+
+export function useSaveHoldings() {
+	const queryClient = useQueryClient()
+	const invalidate = useInvalidate()
+	return useMutation({
+		mutationFn: ({
+			body,
+			idempotencyKey,
+		}: {
+			body: SaveHoldingsRequest
+			idempotencyKey: string
+		}) => portfolioApi.saveHoldings(body, idempotencyKey),
+		onSuccess: (portfolio) => {
+			queryClient.setQueryData(portfolioKeys.detail(portfolio.id), portfolio)
+			invalidate()
+			toast.success(`Портфель «${portfolio.name}» сохранён`)
 		},
 	})
 }

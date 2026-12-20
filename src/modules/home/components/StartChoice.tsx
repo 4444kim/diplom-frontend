@@ -25,7 +25,7 @@ const choices: Choice[] = [
 		title: 'У меня уже есть инвестиции',
 		text: 'Внесите активы, которые у вас уже есть: тикер, количество и цену покупки. Система оценит риск, концентрацию и сравнит портфель с депозитом.',
 		icon: FolderInput,
-		link: { to: '/portfolios/import' },
+		link: { to: '/portfolios/holdings' },
 	},
 ]
 
