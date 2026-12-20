@@ -12,3 +12,5 @@ export {
 	usePortfolios,
 	useValuations,
 } from './queries/queries'
+export { ScenarioEditor } from './components/scenario/ScenarioEditor'
+export { CheckImpactButton } from './components/elements/CheckImpactButton'

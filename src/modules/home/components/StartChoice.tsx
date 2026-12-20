@@ -1,5 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, FolderInput, Sparkles, type LucideIcon } from 'lucide-react'
+import {
+	ChevronRight,
+	FolderInput,
+	Sparkles,
+	type LucideIcon,
+} from 'lucide-react'
 import type { LinkOptions } from '@tanstack/react-router'
 
 interface Choice {
@@ -54,7 +59,9 @@ export function StartChoice() {
 							</span>
 							<span className="flex flex-1 flex-col gap-1">
 								<span className="font-semibold">{choice.title}</span>
-								<span className="text-sm text-muted-foreground">{choice.text}</span>
+								<span className="text-sm text-muted-foreground">
+									{choice.text}
+								</span>
 							</span>
 							<ChevronRight
 								aria-hidden

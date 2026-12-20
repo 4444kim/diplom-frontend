@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import type { ScenarioRequest } from '@/shared/api/contract'
 import { portfolioApi } from '../api/portfolio.api'
 import type {
 	AttributionPeriod,
@@ -29,6 +30,8 @@ export const portfolioKeys = {
 	optimization: (runId: string) =>
 		[...portfolioKeys.all, 'optimization', runId] as const,
 	import: (id: string) => [...portfolioKeys.all, 'import', id] as const,
+	scenario: (id: string, request: ScenarioRequest) =>
+		[...portfolioKeys.detail(id), 'scenario', request] as const,
 }
 
 export const portfoliosQuery = (status: PortfolioStatusFilter = 'ACTIVE') =>
@@ -102,4 +105,12 @@ export const importQuery = (id: string) =>
 	queryOptions({
 		queryKey: portfolioKeys.import(id),
 		queryFn: ({ signal }) => portfolioApi.import(id, signal),
+	})
+
+export const scenarioQuery = (id: string, request: ScenarioRequest) =>
+	queryOptions({
+		queryKey: portfolioKeys.scenario(id, request),
+		queryFn: ({ signal }) => portfolioApi.evaluateScenario(id, request, signal),
+		staleTime: 60_000,
+		retry: false,
 	})

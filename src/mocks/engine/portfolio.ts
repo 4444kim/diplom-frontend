@@ -75,11 +75,18 @@ export function versionsOf(portfolioId: string, versions: VersionRecord[]) {
 const positionValue = (position: VersionPosition, date: string) =>
 	position.quantity * priceOn(position.ticker, date) * fxOn(date)
 
+/** Стоимость версии на дату: позиции по ценам закрытия плюс свободные средства. */
 export const valueOn = (version: VersionRecord, date: string) =>
-	sum(version.positions.map((position) => positionValue(position, date)))
+	sum(version.positions.map((position) => positionValue(position, date))) +
+	Number(version.cash_kzt)
 
-function investedOf(portfolioId: string, versions: VersionRecord[]) {
-	return Number(versionsOf(portfolioId, versions)[0]?.capital_kzt ?? 0)
+/** Вложено: стартовый капитал первой версии и все довнесения в следующих. */
+export function investedOf(portfolioId: string, versions: VersionRecord[]) {
+	const list = versionsOf(portfolioId, versions)
+	return (
+		Number(list[0]?.capital_kzt ?? 0) +
+		sum(list.slice(1).map((version) => Number(version.contribution_kzt)))
+	)
 }
 
 export function valuation(
@@ -123,7 +130,7 @@ export function positions(version: VersionRecord): PositionResponse[] {
 	const values = version.positions.map((position) =>
 		positionValue(position, date),
 	)
-	const total = sum(values)
+	const total = sum(values) + Number(version.cash_kzt)
 	return version.positions.map((position, index) => {
 		const instrument = findInstrument(position.ticker)
 		const price = priceOn(position.ticker, date)
@@ -147,6 +154,20 @@ export function positions(version: VersionRecord): PositionResponse[] {
 			day_change_pct: changePct(previous, price),
 		}
 	})
+}
+
+/** Довнесённый после даты капитал: не доход, поэтому вычитается из результата наблюдения. */
+function contributedSince(
+	portfolioId: string,
+	versions: VersionRecord[],
+	from: string | null,
+) {
+	if (!from) return 0
+	return sum(
+		versionsOf(portfolioId, versions)
+			.filter((version) => version.priced_on >= from && version.version > 1)
+			.map((version) => Number(version.contribution_kzt)),
+	)
 }
 
 export function observation(
@@ -187,7 +208,11 @@ export function observation(
 		value_kzt: current === null ? null : kzt(current),
 		return_pct:
 			record.start_value_kzt !== null && current !== null
-				? changePct(record.start_value_kzt, current)
+				? changePct(
+						record.start_value_kzt,
+						current -
+							contributedSince(portfolio.id, versions, record.started_on),
+					)
 				: null,
 		progress_pct: record.status === 'COMPLETED' ? 100 : progress,
 		completed_on: record.completed_on,
@@ -228,6 +253,7 @@ export function detail(
 		version_source: version.source,
 		priced_on: version.priced_on,
 		positions: positions(version),
+		cash_kzt: version.cash_kzt,
 		metrics: version.metrics,
 		origin_analysis_run_id: portfolio.origin_analysis_run_id,
 		archived_at: portfolio.archived_at,
@@ -464,6 +490,7 @@ interface NewVersion {
 	analysisRunId?: string | null
 	optimizationRunId?: string | null
 	createdAt?: string
+	cashKzt?: number
 }
 
 export function createVersion(input: NewVersion): VersionRecord {
@@ -481,6 +508,10 @@ export function createVersion(input: NewVersion): VersionRecord {
 		optimization_run_id: input.optimizationRunId ?? null,
 		is_test: true,
 		created_at: input.createdAt ?? nowIso(),
+		cash_kzt: kzt(input.cashKzt ?? 0),
+		contribution_kzt: kzt(0),
+		reason: null,
+		within_limits: null,
 		positions: input.weights.map((item) => {
 			const price = priceOn(item.ticker, input.pricedOn)
 			return {

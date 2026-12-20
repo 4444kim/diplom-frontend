@@ -46,7 +46,9 @@ function totals(active: PortfolioRecord[]): HomeTotalsResponse {
 		pnl_pct: invested ? round(((value - invested) / invested) * 100, 2) : null,
 		day_change_kzt: dayKnown.length ? kzt(dayChange) : null,
 		day_change_pct:
-			dayKnown.length && previous ? round((dayChange / previous) * 100, 2) : null,
+			dayKnown.length && previous
+				? round((dayChange / previous) * 100, 2)
+				: null,
 		as_of: valuations[0]?.as_of ?? null,
 	}
 }
@@ -60,7 +62,10 @@ function warnings(
 	maxLossPct: number | null,
 ): HomeWarningResponse[] {
 	const list: HomeWarningResponse[] = []
-	const target = (portfolioId: string, tab: HomeWarningResponse['target']['tab']) => ({
+	const target = (
+		portfolioId: string,
+		tab: HomeWarningResponse['target']['tab'],
+	) => ({
 		kind: 'PORTFOLIO' as const,
 		portfolio_id: portfolioId,
 		tab,
@@ -69,11 +74,15 @@ function warnings(
 	for (const portfolio of active) {
 		const portfolioRisk = risk(portfolio, db.versions, maxLossPct)
 		const name = portfolio.name
-		if (portfolioRisk.limit_status === 'ABOVE' || portfolioRisk.limit_status === 'NEAR')
+		if (
+			portfolioRisk.limit_status === 'ABOVE' ||
+			portfolioRisk.limit_status === 'NEAR'
+		)
 			list.push({
 				id: `risk:${portfolio.id}`,
 				kind: 'RISK_LIMIT',
-				severity: portfolioRisk.limit_status === 'ABOVE' ? 'CRITICAL' : 'WARNING',
+				severity:
+					portfolioRisk.limit_status === 'ABOVE' ? 'CRITICAL' : 'WARNING',
 				title:
 					portfolioRisk.limit_status === 'ABOVE'
 						? 'Просадка превысила допустимую потерю'
@@ -95,7 +104,11 @@ function warnings(
 		const version = currentVersion(portfolio.id, db.versions)
 		const before = version?.metrics?.expected_return_pct?.mid
 		const now = portfolioRisk.model?.expected_return_pct?.mid
-		if (before !== undefined && now !== undefined && before - now > FORECAST_DROP_PP)
+		if (
+			before !== undefined &&
+			now !== undefined &&
+			before - now > FORECAST_DROP_PP
+		)
 			list.push({
 				id: `forecast:${portfolio.id}`,
 				kind: 'FORECAST_DOWN',
@@ -133,7 +146,9 @@ function warnings(
 			target: { kind: 'DATA', portfolio_id: null, tab: null, run_id: null },
 		})
 	const order = { CRITICAL: 0, WARNING: 1, INFO: 2 }
-	return list.sort((left, right) => order[left.severity] - order[right.severity])
+	return list.sort(
+		(left, right) => order[left.severity] - order[right.severity],
+	)
 }
 
 const formatPct = (value: number | null | undefined) =>

@@ -1,4 +1,5 @@
 import { SearchX } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import type { InstrumentDetailResponse } from '@/shared/api/contract'
 import { isApiError } from '@/shared/api/errors'
@@ -20,8 +21,18 @@ import {
 	toNumber,
 } from '@/shared/finance/format'
 import { Button } from '@/shared/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import {
+	Card,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from '@/shared/components/ui/card'
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from '@/shared/components/ui/tabs'
 import { typeLabels } from '../lib/filters'
 import { useInstrument } from '../queries/queries'
 import type { InstrumentTab } from '../search'
@@ -43,7 +54,14 @@ const providerLabels: Record<string, string> = {
 	TEST: 'Тестовый набор',
 }
 
-export function InstrumentDetail({ ticker }: { ticker: string }) {
+export function InstrumentDetail({
+	ticker,
+	portfolioAction,
+}: {
+	ticker: string
+	/** Действие с существующими портфелями; передаётся со страницы, чтобы модули не зависели друг от друга. */
+	portfolioAction?: ReactNode
+}) {
 	const instrument = useInstrument(ticker)
 	const search = useSearch({ from: '/_app/market/$ticker' })
 	const navigate = useNavigate({ from: '/market/$ticker' })
@@ -189,14 +207,23 @@ export function InstrumentDetail({ ticker }: { ticker: string }) {
 					</Tabs>
 				</div>
 
-				<DecisionPanel data={data} />
+				<DecisionPanel
+					data={data}
+					portfolioAction={portfolioAction}
+				/>
 			</div>
 		</div>
 	)
 }
 
 /** Правая колонка: что можно сделать с активом и где он в своём годовом диапазоне. */
-function DecisionPanel({ data }: { data: InstrumentDetailResponse }) {
+function DecisionPanel({
+	data,
+	portfolioAction,
+}: {
+	data: InstrumentDetailResponse
+	portfolioAction?: ReactNode
+}) {
 	const low = toNumber(data.stats.low_52w_usd)
 	const high = toNumber(data.stats.high_52w_usd)
 	const last = toNumber(data.last_price_usd)
@@ -220,6 +247,7 @@ function DecisionPanel({ data }: { data: InstrumentDetailResponse }) {
 							Подобрать портфель с {data.ticker}
 						</Link>
 					</Button>
+					{portfolioAction}
 					<WatchlistButton
 						ticker={data.ticker}
 						inWatchlist={data.in_watchlist}
@@ -247,7 +275,7 @@ function DecisionPanel({ data }: { data: InstrumentDetailResponse }) {
 								style={{ left: `${position}%` }}
 							/>
 						</div>
-						<div className="tabular flex justify-between text-xs text-muted-foreground">
+						<div className="flex justify-between tabular text-xs text-muted-foreground">
 							<span>{formatUsd(low, { fractionDigits: 2 })}</span>
 							<span>{formatUsd(high, { fractionDigits: 2 })}</span>
 						</div>
@@ -278,17 +306,31 @@ function MetricsCard({ data }: { data: InstrumentDetailResponse }) {
 							value: formatPercent(stats.return_1y_pct, { signed: true }),
 							hint: 'фактическая, по ценам закрытия',
 						},
-						{ label: 'Волатильность', value: formatPercent(stats.volatility_1y_pct) },
-						{ label: 'Наибольшая просадка', value: formatLoss(stats.max_drawdown_1y_pct) },
+						{
+							label: 'Волатильность',
+							value: formatPercent(stats.volatility_1y_pct),
+						},
+						{
+							label: 'Наибольшая просадка',
+							value: formatLoss(stats.max_drawdown_1y_pct),
+						},
 						{ label: 'Минимум 52 недель', value: formatUsd(stats.low_52w_usd) },
-						{ label: 'Максимум 52 недель', value: formatUsd(stats.high_52w_usd) },
-						{ label: 'Торговых дней в истории', value: formatNumber(stats.bars_count, 0) },
+						{
+							label: 'Максимум 52 недель',
+							value: formatUsd(stats.high_52w_usd),
+						},
+						{
+							label: 'Торговых дней в истории',
+							value: formatNumber(stats.bars_count, 0),
+						},
 						{ label: 'История с', value: formatDate(stats.history_from) },
 						{ label: 'Валюта котировки', value: data.currency },
 						{ label: 'Биржа', value: data.exchange },
 						{
 							label: 'Источник цен',
-							value: data.provider ? (providerLabels[data.provider] ?? data.provider) : '—',
+							value: data.provider
+								? (providerLabels[data.provider] ?? data.provider)
+								: '—',
 						},
 					]}
 				/>

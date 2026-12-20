@@ -75,9 +75,7 @@ export function RiskStatsCard({
 					)}
 					<StatGrid>
 						<StatTile
-							label={
-								<MetricHint term="volatility">Волатильность</MetricHint>
-							}
+							label={<MetricHint term="volatility">Волатильность</MetricHint>}
 							value={formatPercent(stats.volatility_1y_pct)}
 							hint="годовая, по дневным ценам"
 						/>
@@ -104,8 +102,8 @@ export function RiskStatsCard({
 				<CardHeader>
 					<CardTitle>Просадка за год</CardTitle>
 					<CardDescription>
-						Насколько цена закрытия была ниже своего предыдущего максимума. 0 % —
-						цена на максимуме.
+						Насколько цена закрытия была ниже своего предыдущего максимума. 0 %
+						— цена на максимуме.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>

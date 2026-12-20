@@ -32,7 +32,11 @@ function linkOf(warning: HomeWarningResponse): LinkOptions {
 }
 
 /** Предупреждения модели о портфелях. Каждое ведёт туда, где видна причина. */
-export function HomeWarnings({ warnings }: { warnings: HomeWarningResponse[] }) {
+export function HomeWarnings({
+	warnings,
+}: {
+	warnings: HomeWarningResponse[]
+}) {
 	return (
 		<section
 			aria-labelledby="home-warnings-title"

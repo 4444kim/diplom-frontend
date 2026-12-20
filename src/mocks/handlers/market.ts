@@ -71,7 +71,9 @@ export const marketRoutes = [
 				(item) =>
 					!query.get('exchange') || item.exchange === query.get('exchange'),
 			)
-			.filter((item) => !query.get('risk') || item.risk_level === query.get('risk'))
+			.filter(
+				(item) => !query.get('risk') || item.risk_level === query.get('risk'),
+			)
 			.filter((item) => query.get('watchlist') !== 'true' || item.in_watchlist)
 			.sort((left, right) => {
 				const a = sorter?.(left) ?? 0

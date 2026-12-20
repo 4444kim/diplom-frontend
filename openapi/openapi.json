@@ -2132,6 +2132,93 @@
         "tags": [
           "Portfolios"
         ]
+      },
+      "post": {
+        "operationId": "Portfolios_saveScenario",
+        "summary": "Сохранить сценарий новой версией",
+        "description": "Предложено фронтендом, в backend пока нет. Исходная версия и история наблюдения не меняются.",
+        "tags": [
+          "Portfolios"
+        ],
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScenarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Новая версия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VersionResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Базовая версия устарела",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/portfolio-versions/{versionId}": {
@@ -3316,6 +3403,87 @@
           },
           "404": {
             "description": "Не найдено"
+          }
+        }
+      }
+    },
+    "/api/v1/portfolios/{portfolioId}/scenarios/evaluate": {
+      "post": {
+        "operationId": "Portfolios_evaluateScenario",
+        "summary": "Оценить последствия изменения состава",
+        "description": "Предложено фронтендом, в backend пока нет. Ничего не сохраняет.",
+        "tags": [
+          "Portfolios"
+        ],
+        "parameters": [
+          {
+            "name": "portfolioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Оценка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScenarioImpactResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ошибка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Базовая версия устарела",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ошибка проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -5166,7 +5334,8 @@
             "enum": [
               "ANALYSIS",
               "OPTIMIZATION",
-              "IMPORT"
+              "IMPORT",
+              "MANUAL"
             ]
           },
           "priced_on": {
@@ -5199,6 +5368,10 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "cash_kzt": {
+            "type": "string",
+            "description": "Предложено фронтендом, в backend пока нет. Свободные средства портфеля, ₸"
           }
         },
         "required": [
@@ -5217,7 +5390,8 @@
           "positions",
           "metrics",
           "origin_analysis_run_id",
-          "archived_at"
+          "archived_at",
+          "cash_kzt"
         ]
       },
       "SavePortfolioRequest": {
@@ -5631,7 +5805,8 @@
             "enum": [
               "ANALYSIS",
               "OPTIMIZATION",
-              "IMPORT"
+              "IMPORT",
+              "MANUAL"
             ]
           },
           "capital_kzt": {
@@ -5665,6 +5840,24 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "cash_kzt": {
+            "type": "string",
+            "description": "Предложено фронтендом, в backend пока нет. Свободные средства в версии, ₸"
+          },
+          "contribution_kzt": {
+            "type": "string",
+            "description": "Предложено фронтендом, в backend пока нет. Капитал, добавленный при создании версии, ₸"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Предложено фронтендом, в backend пока нет. Причина изменения, указанная пользователем"
+          },
+          "within_limits": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Предложено фронтендом, в backend пока нет. Соответствует ли версия допустимой потере на момент сохранения"
           }
         },
         "required": [
@@ -5679,7 +5872,11 @@
           "analysis_run_id",
           "optimization_run_id",
           "is_test",
-          "created_at"
+          "created_at",
+          "cash_kzt",
+          "contribution_kzt",
+          "reason",
+          "within_limits"
         ]
       },
       "VersionPositionResponse": {
@@ -5733,7 +5930,8 @@
             "enum": [
               "ANALYSIS",
               "OPTIMIZATION",
-              "IMPORT"
+              "IMPORT",
+              "MANUAL"
             ]
           },
           "capital_kzt": {
@@ -5782,6 +5980,24 @@
                 "$ref": "#/components/schemas/MetricsResponse"
               }
             ]
+          },
+          "cash_kzt": {
+            "type": "string",
+            "description": "Предложено фронтендом, в backend пока нет. Свободные средства в версии, ₸"
+          },
+          "contribution_kzt": {
+            "type": "string",
+            "description": "Предложено фронтендом, в backend пока нет. Капитал, добавленный при создании версии, ₸"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Предложено фронтендом, в backend пока нет. Причина изменения, указанная пользователем"
+          },
+          "within_limits": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Предложено фронтендом, в backend пока нет. Соответствует ли версия допустимой потере на момент сохранения"
           }
         },
         "required": [
@@ -5798,7 +6014,11 @@
           "is_test",
           "created_at",
           "positions",
-          "metrics"
+          "metrics",
+          "cash_kzt",
+          "contribution_kzt",
+          "reason",
+          "within_limits"
         ]
       },
       "ObservationResponse": {
@@ -7121,6 +7341,311 @@
           "portfolio_name",
           "target"
         ]
+      },
+      "ScenarioPositionInput": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "amount_kzt": {
+            "type": "string",
+            "description": "Целевая сумма позиции в тенге по текущим ценам"
+          }
+        },
+        "required": [
+          "ticker",
+          "amount_kzt"
+        ]
+      },
+      "ScenarioRequest": {
+        "type": "object",
+        "properties": {
+          "base_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Версия, от которой строится сценарий"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioPositionInput"
+            }
+          },
+          "cash_kzt": {
+            "type": "string",
+            "description": "Свободные средства после изменения"
+          }
+        },
+        "required": [
+          "base_version_id",
+          "positions",
+          "cash_kzt"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Моделируемый состав портфеля. Сумма позиций и свободных средств минус текущая стоимость — дополнительный капитал (не меньше нуля)."
+      },
+      "SaveScenarioRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScenarioRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "maxLength": 200,
+                "nullable": true
+              },
+              "accept_limit_breach": {
+                "type": "boolean",
+                "description": "Сохранить, даже если оценочная потеря выше допустимой"
+              }
+            },
+            "required": [
+              "reason",
+              "accept_limit_breach"
+            ]
+          }
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Сохранение сценария новой версией"
+      },
+      "ScenarioSnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "value_kzt": {
+            "type": "string"
+          },
+          "cash_kzt": {
+            "type": "string"
+          },
+          "positions_count": {
+            "type": "number"
+          },
+          "metrics": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricsResponse"
+              }
+            ]
+          },
+          "top_ticker": {
+            "type": "string",
+            "nullable": true
+          },
+          "top_weight_pct": {
+            "type": "number"
+          },
+          "effective_positions": {
+            "type": "number",
+            "description": "1 / сумма квадратов долей"
+          },
+          "limit_status": {
+            "type": "string",
+            "enum": [
+              "WITHIN",
+              "NEAR",
+              "ABOVE",
+              "UNKNOWN"
+            ],
+            "description": "Оценочная потеря CVaR 95 % против допустимой"
+          },
+          "deposit": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepositExpectationResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value_kzt",
+          "cash_kzt",
+          "positions_count",
+          "metrics",
+          "top_ticker",
+          "top_weight_pct",
+          "effective_positions",
+          "limit_status",
+          "deposit"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Показатели состава портфеля для сравнения до и после"
+      },
+      "ScenarioChangeResponse": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ADDED",
+              "REMOVED",
+              "INCREASED",
+              "DECREASED",
+              "UNCHANGED"
+            ]
+          },
+          "before_kzt": {
+            "type": "string"
+          },
+          "after_kzt": {
+            "type": "string"
+          },
+          "before_weight": {
+            "type": "number"
+          },
+          "after_weight": {
+            "type": "number"
+          },
+          "risk_contribution_before_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "risk_contribution_after_pct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "ticker",
+          "name",
+          "kind",
+          "before_kzt",
+          "after_kzt",
+          "before_weight",
+          "after_weight",
+          "risk_contribution_before_pct",
+          "risk_contribution_after_pct"
+        ]
+      },
+      "ScenarioReactionResponse": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "RETURN_UP",
+              "RETURN_DOWN",
+              "RISK_UP",
+              "RISK_DOWN",
+              "RISK_LIMIT_EXCEEDED",
+              "DIVERSIFICATION_UP",
+              "DIVERSIFICATION_DOWN",
+              "DEPOSIT_ADVANTAGE_LOST",
+              "DEPOSIT_ADVANTAGE_GAINED",
+              "INSUFFICIENT_DATA",
+              "CAPITAL_ADDED"
+            ]
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "POSITIVE",
+              "NEGATIVE",
+              "NEUTRAL",
+              "CRITICAL"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "tone",
+          "title",
+          "text"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Реакция системы на изменение (таблица 8.5)"
+      },
+      "ScenarioImpactResponse": {
+        "type": "object",
+        "properties": {
+          "base_version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "horizon_months": {
+            "type": "number"
+          },
+          "max_loss_pct": {
+            "type": "number",
+            "nullable": true
+          },
+          "additional_capital_kzt": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ScenarioSnapshotResponse"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ScenarioSnapshotResponse"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioChangeResponse"
+            }
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScenarioReactionResponse"
+            }
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "IMPROVES",
+              "WORSENS",
+              "MIXED",
+              "NEUTRAL",
+              "INSUFFICIENT_DATA"
+            ]
+          },
+          "within_limits": {
+            "type": "boolean"
+          },
+          "missing_tickers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "is_test": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base_version_id",
+          "horizon_months",
+          "max_loss_pct",
+          "additional_capital_kzt",
+          "before",
+          "after",
+          "changes",
+          "reactions",
+          "verdict",
+          "within_limits",
+          "missing_tickers",
+          "as_of",
+          "is_test"
+        ],
+        "description": "Предложено фронтендом, в backend пока нет. Предварительная оценка последствий. Сохранённый портфель не меняется."
       }
     }
   },

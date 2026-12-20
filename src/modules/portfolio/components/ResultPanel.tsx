@@ -5,7 +5,10 @@ import { FinanceChart } from '@/shared/charts/FinanceChart'
 import { ErrorState } from '@/shared/components/elements/ErrorState'
 import { Segmented } from '@/shared/components/elements/Segmented'
 import { Change } from '@/shared/finance/Change'
-import { DepositExpectation, formatPoints } from '@/shared/finance/DepositExpectation'
+import {
+	DepositExpectation,
+	formatPoints,
+} from '@/shared/finance/DepositExpectation'
 import { MetricHint } from '@/shared/finance/MetricHint'
 import { formatDate, formatKzt, formatPercent } from '@/shared/finance/format'
 import {
@@ -104,13 +107,16 @@ export function ResultPanel({
 							<CardTitle>Чем портфель отличается от депозита</CardTitle>
 						</CardHeader>
 						<CardContent className="flex flex-col gap-3 text-sm">
-							<p className="text-muted-foreground">{comparison.data.risk_note}</p>
+							<p className="text-muted-foreground">
+								{comparison.data.risk_note}
+							</p>
 							<dl className="flex flex-col gap-1 text-xs text-muted-foreground">
 								<div>
 									<dt className="inline">Ставка: </dt>
 									<dd className="inline text-foreground">
-										{formatPercent(comparison.data.rate.rate_annual_pct)} годовых,
-										капитализация ежемесячно, на {formatDate(comparison.data.rate.as_of)}
+										{formatPercent(comparison.data.rate.rate_annual_pct)}{' '}
+										годовых, капитализация ежемесячно, на{' '}
+										{formatDate(comparison.data.rate.as_of)}
 									</dd>
 								</div>
 								<div>

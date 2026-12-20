@@ -14,7 +14,8 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { valuationPeriods, type ValuationPeriod } from '../lib/periods'
 import { useValuations } from '../queries/queries'
 
-const formatAxis = (value: number) => formatKzt(value, { compact: true, fractionDigits: 2 })
+const formatAxis = (value: number) =>
+	formatKzt(value, { compact: true, fractionDigits: 2 })
 
 export function ValuationCard({ portfolioId }: { portfolioId: string }) {
 	const [period, setPeriod] = useState<ValuationPeriod>('3M')

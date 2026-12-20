@@ -2,7 +2,10 @@ import { cn } from '@/shared/lib/cn'
 
 export type RiskLevelValue = 'LOW' | 'MEDIUM' | 'HIGH'
 
-const meta: Record<RiskLevelValue, { label: string; bars: number; tone: string }> = {
+const meta: Record<
+	RiskLevelValue,
+	{ label: string; bars: number; tone: string }
+> = {
 	LOW: { label: 'Низкий', bars: 1, tone: 'bg-positive' },
 	MEDIUM: { label: 'Средний', bars: 2, tone: 'bg-warning' },
 	HIGH: { label: 'Высокий', bars: 3, tone: 'bg-negative' },

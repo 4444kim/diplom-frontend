@@ -19,7 +19,12 @@ interface Action {
 /** Быстрые действия главной (Flow 2.2). Набор зависит от того, есть ли портфель и анализ. */
 export function QuickActions({ home }: { home: HomeResponse }) {
 	const actions: Action[] = [
-		{ id: 'analysis', label: 'Новый анализ', icon: Sparkles, link: { to: '/analysis' } },
+		{
+			id: 'analysis',
+			label: 'Новый анализ',
+			icon: Sparkles,
+			link: { to: '/analysis' },
+		},
 		{
 			id: 'existing',
 			label: 'Добавить свои активы',
@@ -52,7 +57,12 @@ export function QuickActions({ home }: { home: HomeResponse }) {
 					} satisfies Action,
 				]
 			: []),
-		{ id: 'profile', label: 'Мой профиль', icon: UserRound, link: { to: '/profile' } },
+		{
+			id: 'profile',
+			label: 'Мой профиль',
+			icon: UserRound,
+			link: { to: '/profile' },
+		},
 	]
 	return (
 		<nav aria-label="Быстрые действия">

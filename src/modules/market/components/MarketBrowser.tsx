@@ -283,7 +283,11 @@ function ActiveFilters({
 			label: `Риск: ${riskLabels[filters.risk].toLowerCase()}`,
 			patch: { risk: undefined },
 		},
-	].filter(Boolean) as { key: string; label: string; patch: Partial<MarketSearch> }[]
+	].filter(Boolean) as {
+		key: string
+		label: string
+		patch: Partial<MarketSearch>
+	}[]
 	if (!chips.length) return null
 	return (
 		<ul
@@ -325,11 +329,17 @@ function SortHeader({
 	className,
 }: SortHeaderProps) {
 	const active = filters.sort === sortKey
-	const Icon = !active ? ArrowUpDown : filters.order === 'asc' ? ArrowUp : ArrowDown
+	const Icon = !active
+		? ArrowUpDown
+		: filters.order === 'asc'
+			? ArrowUp
+			: ArrowDown
 	return (
 		<th
 			scope="col"
-			aria-sort={active ? (filters.order === 'asc' ? 'ascending' : 'descending') : 'none'}
+			aria-sort={
+				active ? (filters.order === 'asc' ? 'ascending' : 'descending') : 'none'
+			}
 			className={cn('px-3 py-2 font-normal', className)}
 		>
 			<span className="inline-flex items-center gap-1.5">
@@ -501,7 +511,7 @@ function ScreenerTable({
 										hideIcon
 									/>
 								</td>
-								<td className="tabular px-3 py-2 text-right">
+								<td className="px-3 py-2 text-right tabular">
 									{formatPercent(item.volatility_1y_pct)}
 								</td>
 								<td className="px-3 py-2">
@@ -615,13 +625,14 @@ function SelectionBar({
 		<div
 			role="region"
 			aria-label="Выбранные инструменты"
-			className="sticky bottom-[calc(var(--nav-bottom-height)+var(--safe-bottom)+0.75rem)] z-30 flex flex-col gap-3 rounded-lg sm:flex-row sm:items-center border border-primary/40 bg-popover p-3 shadow-lg shadow-black/40 animate-in fade-in-0 slide-in-from-bottom-2 md:bottom-4"
+			className="sticky bottom-[calc(var(--nav-bottom-height)+var(--safe-bottom)+0.75rem)] z-30 flex animate-in flex-col gap-3 rounded-lg border border-primary/40 bg-popover p-3 shadow-lg shadow-black/40 fade-in-0 slide-in-from-bottom-2 sm:flex-row sm:items-center md:bottom-4"
 		>
 			<p className="min-w-0 flex-1 text-sm">
 				<span className="font-medium">Выбрано: {selected.length}</span>{' '}
 				<span className="text-muted-foreground">
 					{selected.join(', ')}
-					{selected.length >= SELECTION_LIMIT && `. Это максимум для одного анализа.`}
+					{selected.length >= SELECTION_LIMIT &&
+						`. Это максимум для одного анализа.`}
 				</span>
 			</p>
 			<div className="flex gap-2 *:flex-1 sm:*:flex-none">

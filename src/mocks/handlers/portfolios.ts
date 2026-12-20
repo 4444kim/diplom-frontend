@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { db } from '../db/store'
+import { findInstrument } from '../data/instruments'
 import { depositComparison, depositExpectation } from '../engine/deposit'
+import { evaluate, versionFromScenario } from '../engine/scenario'
 import { buildPortfolio, pushAlert } from '../engine/factory'
 import {
 	attribution,
@@ -50,6 +52,76 @@ function period<T extends readonly string[]>(
 	return allowed.includes(value)
 		? value
 		: fail(422, 'VALIDATION_FAILED', 'Неизвестный период', 'period')
+}
+
+const scenarioRequest = z.object({
+	base_version_id: z.string().min(1),
+	positions: z
+		.array(
+			z.object({
+				ticker: z.string().trim().min(1).max(12),
+				amount_kzt: z.coerce
+					.number()
+					.min(0, 'Сумма не может быть отрицательной'),
+			}),
+		)
+		.max(40, 'Не больше 40 позиций'),
+	cash_kzt: z.coerce
+		.number()
+		.min(0, 'Свободные средства не могут быть отрицательными'),
+})
+
+const saveScenarioRequest = scenarioRequest.extend({
+	reason: z.string().trim().max(200).nullable().optional(),
+	accept_limit_breach: z.boolean().optional(),
+})
+
+/** Проверка сценария: актуальная версия, известные тикеры, без вывода денег. */
+function scenarioOf(context: Context, input: z.infer<typeof scenarioRequest>) {
+	const portfolio = activePortfolio(context)
+	const version = currentVersion(portfolio.id, db.versions)
+	if (!version) return notFound('VERSION_NOT_FOUND', 'Нет версии портфеля')
+	if (version.id !== input.base_version_id)
+		fail(
+			409,
+			'VERSION_CONFLICT',
+			'Портфель изменился, пока вы редактировали сценарий. Обновите страницу и проверьте изменения заново',
+		)
+	const merged = new Map<string, number>()
+	for (const item of input.positions) {
+		const ticker = item.ticker.toUpperCase()
+		if (!findInstrument(ticker))
+			fail(
+				422,
+				'INSTRUMENT_NOT_FOUND',
+				`Инструмент ${ticker} не найден`,
+				'positions',
+			)
+		merged.set(ticker, (merged.get(ticker) ?? 0) + item.amount_kzt)
+	}
+	const after = {
+		positions: [...merged].map(([ticker, amount]) => ({ ticker, amount })),
+		cash: input.cash_kzt,
+	}
+	const current = valueOn(version, today())
+	const next =
+		after.cash + after.positions.reduce((total, item) => total + item.amount, 0)
+	if (next < current - 1)
+		fail(
+			422,
+			'WITHDRAWAL_NOT_SUPPORTED',
+			'Сумма сценария меньше текущей стоимости. Вывод средств не поддерживается: оставьте высвобожденные деньги свободными',
+			'cash_kzt',
+		)
+	const profile = currentProfile(context)
+	return {
+		portfolio,
+		version,
+		after,
+		horizon:
+			portfolio.observation.horizon_months ?? profile?.horizon_months ?? 12,
+		maxLoss: profile?.max_loss_pct ?? null,
+	}
 }
 
 function activePortfolio(context: Context) {
@@ -130,7 +202,11 @@ export const portfolioRoutes = [
 	),
 	route('GET', '/portfolios/:portfolioId/deposit-comparison', (context) => {
 		const portfolio = ownedPortfolio(context)
-		const selected = period(context.query.get('period'), valuationPeriods, 'ALL')
+		const selected = period(
+			context.query.get('period'),
+			valuationPeriods,
+			'ALL',
+		)
 		const points = valuationSeries(portfolio, db.versions, selected).points
 		const horizon = portfolio.observation.horizon_months ?? 12
 		const model = risk(
@@ -143,6 +219,13 @@ export const portfolioRoutes = [
 				portfolioId: portfolio.id,
 				period: selected,
 				points,
+				flows: versionsOf(portfolio.id, db.versions)
+					.slice(1)
+					.filter((version) => Number(version.contribution_kzt) > 0)
+					.map((version) => ({
+						date: version.priced_on,
+						amount: Number(version.contribution_kzt),
+					})),
 				expectation: model?.expected_return_pct
 					? depositExpectation(model.expected_return_pct, horizon)
 					: null,
@@ -167,6 +250,64 @@ export const portfolioRoutes = [
 			),
 		),
 	),
+	route('POST', '/portfolios/:portfolioId/scenarios/evaluate', (context) => {
+		const input = parseBody(scenarioRequest, context.body)
+		const scenario = scenarioOf(context, input)
+		return ok(
+			evaluate({
+				version: scenario.version,
+				after: scenario.after,
+				horizonMonths: scenario.horizon,
+				maxLossPct: scenario.maxLoss,
+			}),
+		)
+	}),
+	route('POST', '/portfolios/:portfolioId/versions', (context) => {
+		const input = parseBody(saveScenarioRequest, context.body)
+		const response = idempotent(context, 'scenario', () => {
+			const scenario = scenarioOf(context, input)
+			const impact = evaluate({
+				version: scenario.version,
+				after: scenario.after,
+				horizonMonths: scenario.horizon,
+				maxLossPct: scenario.maxLoss,
+			})
+			if (
+				!impact.changes.some((item) => item.kind !== 'UNCHANGED') &&
+				Number(impact.additional_capital_kzt) === 0 &&
+				Number(impact.after.cash_kzt) === Number(impact.before.cash_kzt)
+			)
+				fail(
+					422,
+					'SCENARIO_UNCHANGED',
+					'Сценарий не отличается от текущего состава',
+				)
+			if (!impact.within_limits && !input.accept_limit_breach)
+				fail(
+					422,
+					'RISK_LIMIT_NOT_ACCEPTED',
+					'Сценарий превышает допустимую потерю. Подтвердите, что сохраняете его как собственный сценарий',
+					'accept_limit_breach',
+				)
+			const version = versionFromScenario({
+				base: scenario.version,
+				after: scenario.after,
+				impact,
+				reason: input.reason ?? null,
+			})
+			db.versions.push(version)
+			pushAlert(db, {
+				userId: context.user.id,
+				category: 'PORTFOLIO',
+				kind: 'portfolio.version',
+				title: `«${scenario.portfolio.name}»: сохранена версия ${version.version}${impact.within_limits ? '' : ' вне допустимой потери'}`,
+				target: { type: 'portfolio', id: scenario.portfolio.id },
+				createdAt: nowIso(),
+			})
+			return versionDetail(version)
+		})
+		return ok(response, 201)
+	}),
 	route('GET', '/portfolios/:portfolioId/versions', (context) =>
 		ok(
 			versionsOf(ownedPortfolio(context).id, db.versions)

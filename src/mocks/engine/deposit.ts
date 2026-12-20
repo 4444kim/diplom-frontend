@@ -20,7 +20,8 @@ export function depositRate(): DepositRateResponse {
 		rate_annual_pct: RATE_ANNUAL_PCT,
 		capitalization: 'MONTHLY',
 		currency: 'KZT',
-		source: 'Тестовая ставка стенда. В рабочей версии — ставка по сберегательным депозитам в тенге из источника backend',
+		source:
+			'Тестовая ставка стенда. В рабочей версии — ставка по сберегательным депозитам в тенге из источника backend',
 		as_of: RATE_AS_OF,
 		is_test: true,
 	}
@@ -69,36 +70,50 @@ export function depositExpectation(
 	}
 }
 
-/** Наблюдаемое сравнение по фактическому ряду стоимости портфеля. */
+/**
+ * Наблюдаемое сравнение по фактическому ряду стоимости портфеля.
+ * Довнесения (flows) попадают и в депозит в ту же дату, поэтому не считаются доходом.
+ */
 export function depositObserved(
 	points: { date: string; value: number }[],
+	flows: { date: string; amount: number }[] = [],
 ): DepositObservedResponse | null {
 	const first = points[0]
 	const last = points[points.length - 1]
 	if (!first || !last || points.length < 2) return null
-	const start = first.value
-	const series = points.map((point) => {
-		const months = fullMonthsBetween(first.date, point.date)
-		return {
-			date: point.date,
-			portfolio_kzt: round(point.value, 2),
-			deposit_kzt: round(start * (1 + monthlyRate()) ** months, 2),
-		}
-	})
-	const end = series[series.length - 1] as (typeof series)[number]
-	const months = fullMonthsBetween(first.date, last.date)
-	const portfolioReturn = round((last.value / start - 1) * 100, 2)
-	const depositReturn = depositReturnPct(months)
+	const deposits = [
+		{ date: first.date, amount: first.value },
+		...flows.filter((flow) => flow.date > first.date && flow.date <= last.date),
+	]
+	const depositOn = (date: string) =>
+		deposits
+			.filter((item) => item.date <= date)
+			.reduce(
+				(total, item) =>
+					total +
+					item.amount *
+						(1 + monthlyRate()) ** fullMonthsBetween(item.date, date),
+				0,
+			)
+	const series = points.map((point) => ({
+		date: point.date,
+		portfolio_kzt: round(point.value, 2),
+		deposit_kzt: round(depositOn(point.date), 2),
+	}))
+	const invested = deposits.reduce((total, item) => total + item.amount, 0)
+	const depositEnd = depositOn(last.date)
+	const portfolioReturn = round((last.value / invested - 1) * 100, 2)
+	const depositReturn = round((depositEnd / invested - 1) * 100, 2)
 	return {
 		from: first.date,
 		to: last.date,
-		months,
-		start_value_kzt: kzt(start),
+		months: fullMonthsBetween(first.date, last.date),
+		start_value_kzt: kzt(first.value),
 		portfolio_value_kzt: kzt(last.value),
-		deposit_value_kzt: kzt(end.deposit_kzt),
+		deposit_value_kzt: kzt(depositEnd),
 		portfolio_return_pct: portfolioReturn,
 		deposit_return_pct: depositReturn,
-		difference_kzt: kzt(last.value - end.deposit_kzt),
+		difference_kzt: kzt(last.value - depositEnd),
 		difference_pp: round(portfolioReturn - depositReturn, 2),
 		series,
 	}
@@ -108,17 +123,17 @@ export function depositComparison(input: {
 	portfolioId: string
 	period: DepositComparisonResponse['period']
 	points: { date: string; value: number }[]
+	flows?: { date: string; amount: number }[]
 	expectation: DepositExpectationResponse | null
 }): DepositComparisonResponse {
 	return {
 		portfolio_id: input.portfolioId,
 		period: input.period,
 		rate: depositRate(),
-		observed: depositObserved(input.points),
+		observed: depositObserved(input.points, input.flows),
 		expected: input.expectation,
 		risk_note:
 			'Депозит в тенге даёт заранее известный доход и защищён системой гарантирования в пределах лимита. Стоимость портфеля колеблется, может уйти ниже вложенной суммы и зависит от курса доллара. Продажа активов занимает время, досрочное снятие депозита может уменьшить начисленный доход.',
 		is_test: true,
 	}
 }
-

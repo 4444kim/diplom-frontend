@@ -38,6 +38,7 @@ export const versionSourceLabels: Record<
 	ANALYSIS: 'Создан по анализу',
 	OPTIMIZATION: 'Оптимизация',
 	IMPORT: 'Импорт из файла',
+	MANUAL: 'Изменение состава',
 }
 
 export const objectiveMeta = {

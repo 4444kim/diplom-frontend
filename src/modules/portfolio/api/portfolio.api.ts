@@ -11,6 +11,9 @@ import type {
 	PortfolioSummaryResponse,
 	RiskResponse,
 	SavePortfolioRequest,
+	SaveScenarioRequest,
+	ScenarioImpactResponse,
+	ScenarioRequest,
 	StartObservationRequest,
 	UpdateImportRowRequest,
 	ValuationSeriesResponse,
@@ -56,7 +59,27 @@ export const portfolioApi = {
 		}),
 	risk: (id: string, signal?: AbortSignal) =>
 		http.data<RiskResponse>(`${base(id)}/risk`, { signal }),
-	depositComparison: (id: string, period: ValuationPeriod, signal?: AbortSignal) =>
+	evaluateScenario: (id: string, body: ScenarioRequest, signal?: AbortSignal) =>
+		http.data<ScenarioImpactResponse>(`${base(id)}/scenarios/evaluate`, {
+			method: 'POST',
+			body,
+			signal,
+		}),
+	saveScenario: (
+		id: string,
+		body: SaveScenarioRequest,
+		idempotencyKey: string,
+	) =>
+		http.data<VersionResponse>(`${base(id)}/versions`, {
+			method: 'POST',
+			body,
+			idempotencyKey,
+		}),
+	depositComparison: (
+		id: string,
+		period: ValuationPeriod,
+		signal?: AbortSignal,
+	) =>
 		http.data<DepositComparisonResponse>(`${base(id)}/deposit-comparison`, {
 			signal,
 			query: { period },

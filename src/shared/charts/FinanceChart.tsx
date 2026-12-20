@@ -78,7 +78,8 @@ const NO_MARKERS: ChartMarker[] = []
 /** Все даты всех рядов по возрастанию — общая ось X. */
 function axisDates(series: ChartSeries[], candles?: Candle[]) {
 	const dates = new Set<string>()
-	for (const item of series) for (const point of item.points) dates.add(point.date)
+	for (const item of series)
+		for (const point of item.points) dates.add(point.date)
 	for (const item of series)
 		for (const point of item.band ?? []) dates.add(point.date)
 	for (const candle of candles ?? []) dates.add(candle.date)
@@ -103,7 +104,8 @@ export function FinanceChart({
 	const lookup = useMemo(
 		() =>
 			series.map(
-				(item) => new Map(item.points.map((point) => [point.date, point.value])),
+				(item) =>
+					new Map(item.points.map((point) => [point.date, point.value])),
 			),
 		[series],
 	)
@@ -206,7 +208,9 @@ export function FinanceChart({
 			]
 		})
 
-		const candleMap = new Map((candles ?? []).map((candle) => [candle.date, candle]))
+		const candleMap = new Map(
+			(candles ?? []).map((candle) => [candle.date, candle]),
+		)
 		const candleSeries = candles
 			? [
 					{
@@ -311,7 +315,9 @@ export function FinanceChart({
 					formatter: (value: string) => formatShortDate(value),
 				},
 				axisPointer: {
-					label: { formatter: (params: { value: string }) => formatDate(params.value) },
+					label: {
+						formatter: (params: { value: string }) => formatDate(params.value),
+					},
 				},
 			},
 			yAxis: {
@@ -333,9 +339,22 @@ export function FinanceChart({
 			},
 			series: [...bands, ...candleSeries, ...lineSeries],
 		}
-	}, [series, lookup, dates, candles, markers, area, zoomable, coarse, formatAxis])
+	}, [
+		series,
+		lookup,
+		dates,
+		candles,
+		markers,
+		area,
+		zoomable,
+		coarse,
+		formatAxis,
+	])
 
-	const handlePointer = useCallback((index: number | null) => setPointer(index), [])
+	const handlePointer = useCallback(
+		(index: number | null) => setPointer(index),
+		[],
+	)
 	const activeIndex = pointer ?? dates.length - 1
 	const activeDate = dates[activeIndex]
 	const activeCandle = candles?.find((candle) => candle.date === activeDate)
@@ -351,18 +370,30 @@ export function FinanceChart({
 					{activeDate ? formatDate(activeDate) : '—'}
 				</span>
 				{activeCandle && (
-					<span className="tabular flex gap-2 text-muted-foreground">
+					<span className="flex gap-2 tabular text-muted-foreground">
 						<span>
-							Откр <b className="font-medium text-foreground">{formatValue(activeCandle.open)}</b>
+							Откр{' '}
+							<b className="font-medium text-foreground">
+								{formatValue(activeCandle.open)}
+							</b>
 						</span>
 						<span>
-							Макс <b className="font-medium text-foreground">{formatValue(activeCandle.high)}</b>
+							Макс{' '}
+							<b className="font-medium text-foreground">
+								{formatValue(activeCandle.high)}
+							</b>
 						</span>
 						<span>
-							Мин <b className="font-medium text-foreground">{formatValue(activeCandle.low)}</b>
+							Мин{' '}
+							<b className="font-medium text-foreground">
+								{formatValue(activeCandle.low)}
+							</b>
 						</span>
 						<span>
-							Закр <b className="font-medium text-foreground">{formatValue(activeCandle.close)}</b>
+							Закр{' '}
+							<b className="font-medium text-foreground">
+								{formatValue(activeCandle.close)}
+							</b>
 						</span>
 					</span>
 				)}

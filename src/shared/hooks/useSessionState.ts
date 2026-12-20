@@ -18,7 +18,9 @@ export function useSessionState<T>(key: string, initial: T) {
 		(next: T | ((current: T) => T)) => {
 			setValue((current) => {
 				const resolved =
-					typeof next === 'function' ? (next as (current: T) => T)(current) : next
+					typeof next === 'function'
+						? (next as (current: T) => T)(current)
+						: next
 				try {
 					sessionStorage.setItem(storageKey, JSON.stringify(resolved))
 				} catch {

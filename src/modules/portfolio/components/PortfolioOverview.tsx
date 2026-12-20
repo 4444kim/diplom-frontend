@@ -4,6 +4,7 @@ import {
 	Pencil,
 	RefreshCw,
 	SearchX,
+	SlidersHorizontal,
 	Sparkles,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -96,49 +97,60 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 					archived ? (
 						<Badge variant="neutral">Архив</Badge>
 					) : (
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="outline"
-									size="icon"
-									aria-label="Действия с портфелем"
+						<div className="flex items-center gap-2">
+							<Button asChild>
+								<Link
+									to="/portfolios/$portfolioId/edit"
+									params={{ portfolioId }}
 								>
-									<Ellipsis />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuGroup>
-									<DropdownMenuItem asChild>
-										<Link
-											to="/portfolios/$portfolioId/optimize"
-											params={{ portfolioId }}
-										>
-											<Sparkles />
-											Оптимизировать
-										</Link>
-									</DropdownMenuItem>
-									<DropdownMenuItem asChild>
-										<Link
-											to="/analysis"
-											search={{ portfolio: portfolioId }}
-										>
-											<RefreshCw />
-											Пересмотреть анализом
-										</Link>
-									</DropdownMenuItem>
-									<DropdownMenuItem onSelect={() => setRenameOpen(true)}>
-										<Pencil />
-										Переименовать
-									</DropdownMenuItem>
-								</DropdownMenuGroup>
-								<DropdownMenuSeparator />
-								<DropdownMenuGroup>
-									<DropdownMenuItem onSelect={() => setArchiveOpen(true)}>
-										<Archive />В архив
-									</DropdownMenuItem>
-								</DropdownMenuGroup>
-							</DropdownMenuContent>
-						</DropdownMenu>
+									<SlidersHorizontal />
+									Изменить состав
+								</Link>
+							</Button>
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant="outline"
+										size="icon"
+										aria-label="Действия с портфелем"
+									>
+										<Ellipsis />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end">
+									<DropdownMenuGroup>
+										<DropdownMenuItem asChild>
+											<Link
+												to="/portfolios/$portfolioId/optimize"
+												params={{ portfolioId }}
+											>
+												<Sparkles />
+												Оптимизировать
+											</Link>
+										</DropdownMenuItem>
+										<DropdownMenuItem asChild>
+											<Link
+												to="/analysis"
+												search={{ portfolio: portfolioId }}
+											>
+												<RefreshCw />
+												Пересмотреть анализом
+											</Link>
+										</DropdownMenuItem>
+										<DropdownMenuItem onSelect={() => setRenameOpen(true)}>
+											<Pencil />
+											Переименовать
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+									<DropdownMenuSeparator />
+									<DropdownMenuGroup>
+										<DropdownMenuItem onSelect={() => setArchiveOpen(true)}>
+											<Archive />В архив
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</div>
 					)
 				}
 			/>
@@ -203,7 +215,36 @@ export function PortfolioOverview({ portfolioId }: { portfolioId: string }) {
 					value="positions"
 					className="mt-4"
 				>
-					<PositionsTable positions={data.positions} />
+					<div className="flex flex-col gap-3">
+						{!archived && (
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<p className="text-sm text-muted-foreground">
+									Изменения сначала оцениваются, а сохраняются отдельной
+									версией.
+								</p>
+								<Button
+									variant="outline"
+									size="sm"
+									asChild
+								>
+									<Link
+										to="/portfolios/$portfolioId/edit"
+										params={{ portfolioId }}
+									>
+										<SlidersHorizontal />
+										Добавить, убрать или изменить долю
+									</Link>
+								</Button>
+							</div>
+						)}
+						<PositionsTable positions={data.positions} />
+						{Number(data.cash_kzt) > 0 && (
+							<p className="flex justify-between rounded-lg border bg-card px-4 py-3 text-sm">
+								<span>Свободные средства</span>
+								<Money value={data.cash_kzt} />
+							</p>
+						)}
+					</div>
 				</TabsContent>
 				<TabsContent
 					value="risk"

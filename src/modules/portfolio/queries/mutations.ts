@@ -4,6 +4,7 @@ import type {
 	CreateImportRequest,
 	CreateOptimizationRequest,
 	ImportResponse,
+	SaveScenarioRequest,
 	UpdateImportRowRequest,
 } from '@/shared/api/contract'
 import { errorMessage } from '@/shared/api/errors'
@@ -189,6 +190,23 @@ export function useConfirmImport(id: string) {
 			cache(record)
 			invalidate()
 			toast.success('Портфель импортирован')
+		},
+	})
+}
+
+export function useSaveScenario(id: string) {
+	const invalidate = useInvalidate()
+	return useMutation({
+		mutationFn: ({
+			body,
+			idempotencyKey,
+		}: {
+			body: SaveScenarioRequest
+			idempotencyKey: string
+		}) => portfolioApi.saveScenario(id, body, idempotencyKey),
+		onSuccess: (version) => {
+			invalidate(id)
+			toast.success(`Сохранена версия ${version.version}`)
 		},
 	})
 }

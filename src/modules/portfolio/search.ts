@@ -14,3 +14,14 @@ export const portfolioSearchSchema = z.object({
 })
 
 export type PortfolioTab = (typeof portfolioTabs)[number]
+
+/** Редактор состава: `add` открывает добавление выбранного актива (Flow 3.4). */
+export const scenarioSearchSchema = z.object({
+	add: z
+		.string()
+		.trim()
+		.toUpperCase()
+		.regex(/^[A-Z0-9.-]{1,12}$/)
+		.optional()
+		.catch(undefined),
+})

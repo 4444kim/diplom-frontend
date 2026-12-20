@@ -33,7 +33,8 @@ export function DepositExpectation({
 }: {
 	expectation: DepositExpectationResponse
 }) {
-	const { portfolio_return_pct: range, deposit_return_pct: deposit } = expectation
+	const { portfolio_return_pct: range, deposit_return_pct: deposit } =
+		expectation
 	const meta = verdictMeta[expectation.verdict]
 	const min = Math.min(range.low, deposit, 0)
 	const max = Math.max(range.high, deposit)
@@ -67,7 +68,10 @@ export function DepositExpectation({
 				<span
 					aria-hidden
 					className="absolute top-4 h-4 rounded-sm border border-estimate/60 bg-estimate/20"
-					style={{ left: at(range.low), width: `calc(${at(range.high)} - ${at(range.low)})` }}
+					style={{
+						left: at(range.low),
+						width: `calc(${at(range.high)} - ${at(range.low)})`,
+					}}
 				/>
 				<span
 					aria-hidden
@@ -81,7 +85,7 @@ export function DepositExpectation({
 				/>
 				<span
 					aria-hidden
-					className="tabular absolute top-10 -translate-x-1/2 text-[0.6875rem] whitespace-nowrap text-deposit"
+					className="absolute top-10 -translate-x-1/2 tabular text-[0.6875rem] whitespace-nowrap text-deposit"
 					style={{ left: at(deposit) }}
 				>
 					депозит {formatPercent(deposit, { signed: true })}
@@ -120,15 +124,18 @@ export function DepositExpectation({
 			</dl>
 			<p className="text-sm text-muted-foreground">{meta.text}</p>
 			<p className="text-xs text-subtle-foreground">
-				Ставка {formatPercent(expectation.rate.rate_annual_pct)} годовых в тенге,
-				капитализация ежемесячно. {expectation.rate.source}.
+				Ставка {formatPercent(expectation.rate.rate_annual_pct)} годовых в
+				тенге, капитализация ежемесячно. {expectation.rate.source}.
 			</p>
 		</div>
 	)
 }
 
 export const formatPoints = (value: number) =>
-	`${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('ru-RU', {
-		minimumFractionDigits: 1,
-		maximumFractionDigits: 1,
-	})}`
+	`${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toLocaleString(
+		'ru-RU',
+		{
+			minimumFractionDigits: 1,
+			maximumFractionDigits: 1,
+		},
+	)}`

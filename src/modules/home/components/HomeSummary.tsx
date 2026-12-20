@@ -142,10 +142,12 @@ function MetricStrip({
 	const model = risk.data?.model
 	const status = risk.data?.limit_status
 	return (
-		<ul className="grid grid-cols-2 border-t lg:grid-cols-4 [&>li:nth-child(odd)]:border-r lg:[&>li]:border-r lg:[&>li:last-child]:border-r-0 [&>li:nth-child(-n+2)]:border-b lg:[&>li]:border-b-0">
+		<ul className="grid grid-cols-2 border-t lg:grid-cols-4 lg:[&>li]:border-r lg:[&>li]:border-b-0 lg:[&>li:last-child]:border-r-0 [&>li:nth-child(-n+2)]:border-b [&>li:nth-child(odd)]:border-r">
 			<Metric
 				name="ожидаемая доходность"
-				label={<MetricHint term="expectedReturn">Ожидаемая доходность</MetricHint>}
+				label={
+					<MetricHint term="expectedReturn">Ожидаемая доходность</MetricHint>
+				}
 				link={toTab('result')}
 				loading={risk.isPending}
 			>
@@ -166,7 +168,10 @@ function MetricStrip({
 			>
 				{model ? formatLoss(model.var_95_pct) : '—'}
 				<Hint>
-					лимит {home.profile_max_loss_pct === null ? '—' : formatLoss(home.profile_max_loss_pct)}
+					лимит{' '}
+					{home.profile_max_loss_pct === null
+						? '—'
+						: formatLoss(home.profile_max_loss_pct)}
 				</Hint>
 			</Metric>
 			<Metric
@@ -234,7 +239,7 @@ function Metric({
 				<span className="relative z-10 w-fit text-xs text-muted-foreground">
 					{label}
 				</span>
-				<span className="tabular flex flex-col gap-1 text-base font-semibold">
+				<span className="flex flex-col gap-1 tabular text-base font-semibold">
 					{loading ? <Skeleton className="h-6 w-20" /> : children}
 				</span>
 			</div>

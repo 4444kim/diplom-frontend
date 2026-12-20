@@ -34,7 +34,7 @@ export function MetricHint({
 						align="start"
 						sideOffset={6}
 						collisionPadding={12}
-						className="z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-lg shadow-black/40 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
+						className="z-50 w-72 max-w-[calc(100vw-1.5rem)] animate-in rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-lg shadow-black/40 fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
 					>
 						<p className="font-medium">{entry.title}</p>
 						<p className="mt-1 text-muted-foreground">{entry.text}</p>
